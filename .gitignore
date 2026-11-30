@@ -1,7 +1,4 @@
 skills/
 node_modules/
 .next/
-*.db
-*.db-journal
-.env
 tsconfig.tsbuildinfo
