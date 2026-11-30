@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # استرجاع وتشغيل منصة التصنيف الائتماني على المنفذ 3000
-# الاستخدام: bash /home/z/my-project/scripts/start-platform.sh
-# يتعامل تلقائيًا مع: فقد node_modules بعد إعادة تدوير الصندوق، فقد بناء .next، عميل Prisma
+# التطبيق القياسي الآن في جذر مساحة العمل /home/z/my-project (موقع Publish)
+# يتعامل تلقائيًا مع: فقد node_modules، فقد بناء .next، فقد عميل/قاعدة Prisma
 set -e
-APP=/home/z/my-project/download/credit-platform
+APP=/home/z/my-project
 LOG=/home/z/my-project/scripts/next-3000.log
 
 cd "$APP"
@@ -18,6 +18,12 @@ fi
 if [ ! -d node_modules/.prisma/client ]; then
   echo "توليد عميل Prisma…"
   npx prisma generate 2>&1 | tail -1
+fi
+
+# قاعدة البيانات إن فُقدت: إنشاء + زرع الحالة الذهبية
+if [ ! -f db/custom.db ]; then
+  echo "قاعدة البيانات مفقودة — إنشاء وزرع…"
+  npm run setup 2>&1 | tail -2
 fi
 
 # البناء الإنتاجي إن فُقد
