@@ -2,3 +2,6 @@ skills/
 node_modules/
 .next/
 tsconfig.tsbuildinfo
+
+# مجلد التسليمات للمستخدم — ليس جزءًا من تطبيق المنصة (يضاعف أقفال الحزم ويشوش باني النشر)
+download/
