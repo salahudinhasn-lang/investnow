@@ -59,9 +59,18 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  // ملاحظة: لا تُنفِّذ كودًا بين إنشاء العميل و getUser()
-  // وإلا قد تتوقف الجلسة العشوائية من التحديث بشكل دوري.
-  const { data: { user } } = await supabase.auth.getUser();
+  // لا توجد جلسة Supabase (لا كوكي sb-*) → لا حاجة لأي اتصال خارجي؛
+  // هذا يمنع تأخير أو فشل الطلبات في بيئات النشر المحظورة شبكيًا
+  const hasSupabaseSession = request.cookies.getAll().some((c) => c.name.startsWith('sb-'));
+  if (hasSupabaseSession) {
+    // ملاحظة: لا تُنفِّذ كودًا بين إنشاء العميل و getUser()
+    // وإلا قد تتوقف الجلسة العشوائية من التحديث بشكل دوري.
+    try {
+      await supabase.auth.getUser();
+    } catch {
+      // فشل الوصول لخدمة Supabase لا يعطل المنصة — تجاهل بأمان
+    }
+  }
 
   return supabaseResponse;
 }

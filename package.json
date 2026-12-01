@@ -5,7 +5,7 @@
   "description": "منصة التصنيف الائتماني الشامل لتقييم الشركات طالبة التمويل أو الاستثمار",
   "scripts": {
     "dev": "next dev -p 3000",
-    "build": "prisma generate && prisma db push && tsx prisma/seed.ts && next build",
+    "build": "prisma generate && (prisma db push || echo '[build] db push skipped') && (tsx prisma/seed.ts || echo '[build] seed skipped') && next build",
     "start": "next start -p 3000",
     "test": "vitest run",
     "test:watch": "vitest",
