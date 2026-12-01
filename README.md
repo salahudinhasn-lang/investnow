@@ -13,13 +13,13 @@
 
 ## التشغيل
 
+مدير الحزم في هذه المنصة هو **Bun**، والمنصة تُشغّل خادم التطوير تلقائيًا — لا تُشغّله يدويًا ولا تشغل شيئًا على المنفذ 3000.
+
 ```bash
-npm install          # تثبيت الاعتماديات
-npm run setup        # prisma db push + seed (يحمّل reference_data.json كاملًا)
-npm test             # اختبارات المحرك (77 اختبارًا)
-npm run dev          # التشغيل على http://localhost:3000
-# أو للإنتاج:
-npm run build && npm start
+bun install           # تثبيت الاعتماديات (يشغّل postinstall لحزم Prisma الموثوقة)
+bun run setup         # prisma db push + seed (يحمّل reference_data.json كاملًا) — اختياري: dev يهيّئ القاعدة تلقائيًا
+bun run test          # اختبارات المحرك (77 اختبارًا)
+bun run dev           # خادم التطوير على المنفذ 3000 (تشغّله المنصة تلقائيًا)
 ```
 
 ### حسابات الدخول (كلمة المرور `demo1234`)

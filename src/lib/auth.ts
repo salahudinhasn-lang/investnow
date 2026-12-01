@@ -83,6 +83,16 @@ export async function login(email: string, password: string): Promise<Session> {
 export const SESSION_COOKIE = COOKIE;
 export const SESSION_TTL = TTL_MS;
 
+/**
+ * خيارات كوكي الجلسة — على HTTPS (خلف بوابة النشر أو داخل إطار المعاينة المدمج) يلزم
+ * SameSite=None + Secure ليُحفظ الكوكي ويُرسل في سياق الأطراف الثالثة؛ على HTTP المحلي يبقى Lax.
+ */
+export function sessionCookieOptions(req?: Request) {
+  const h = (n: string) => (req?.headers.get(n) ?? '').toLowerCase();
+  const https = h('x-forwarded-proto').split(',')[0].trim() === 'https' || h('referer').startsWith('https://');
+  return { path: '/', httpOnly: true, sameSite: (https ? 'none' : 'lax') as 'none' | 'lax', secure: https };
+}
+
 export class HttpError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
