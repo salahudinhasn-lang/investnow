@@ -3,5 +3,14 @@ node_modules/
 .next/
 tsconfig.tsbuildinfo
 
+# المتغيرات السرية لا تُرفع (DATABASE_URL / AUTH_SECRET) — تُضبط في Vercel وبيئة التطوير المحلية
+.env
+.env.local
+.env.*.local
+
 # مجلد التسليمات للمستخدم — ليس جزءًا من تطبيق المنصة (يضاعف أقفال الحزم ويشوش باني النشر)
 download/
+
+# لقطات قاعدة SQLite القديمة (لم تعد مستخدمة بعد التحويل إلى PostgreSQL)
+db/*.db
+db/*.db-journal

@@ -6,20 +6,35 @@
 
 - **Next.js 15 (App Router) + TypeScript + React 19** — الواجهة والخادم.
 - **Tailwind CSS** مع خط Cairo واتجاه `rtl` — مكونات بأسلوب shadcn/ui مكتوبة يدويًا (بدون CLI تفاعلي).
-- **Prisma + SQLite** للتطوير (التبديل إلى PostgreSQL بتعديل `datasource` في `prisma/schema.prisma` فقط).
+- **Prisma + PostgreSQL (Supabase)** — قاعدة الإنتاج والتطوير على Supabase؛ لا يوجد أي اعتماد على ملف محلي.
 - **محرك الدرجات**: مكتبة TypeScript نقية في `src/lib/engine/` بلا أي اعتماد على الواجهة أو قاعدة البيانات — كل مرحلة دالة نقية قابلة للاختبار وتعيد مخرجات وسيطة كاملة.
-- **Vitest** للاختبارات (77 اختبارًا)، **ExcelJS** لتصدير/استيراد Excel، **PDF عبر LibreOffice headless** (يدعم تشكيل العربية RTL بشكل صحيح).
+- **Vitest** للاختبارات (77 اختبارًا)، **ExcelJS** لتصدير/استيراد Excel، **PDF عبر LibreOffice headless** عند توفره (وعلى بيئات Serverless يُعاد تقرير HTML جاهز للطباعة بدلًا منه).
 - **مصادقة بجلسات موقّعة HMAC** + أدوار: محلل / مراجع / لجنة ائتمان / مدير سياسة / مدقق (قراءة فقط).
 
 ## التشغيل
 
-مدير الحزم في هذه المنصة هو **Bun**، والمنصة تُشغّل خادم التطوير تلقائيًا — لا تُشغّله يدويًا ولا تشغل شيئًا على المنفذ 3000.
+مدير الحزم هو **npm** (نفس ما يستخدمه Vercel)، وقاعدة البيانات هي **PostgreSQL على Supabase**.
 
 ```bash
-bun install           # تثبيت الاعتماديات (يشغّل postinstall لحزم Prisma الموثوقة)
-bun run setup         # prisma db push + seed (يحمّل reference_data.json كاملًا) — اختياري: dev يهيّئ القاعدة تلقائيًا
-bun run test          # اختبارات المحرك (77 اختبارًا)
-bun run dev           # خادم التطوير على المنفذ 3000 (تشغّله المنصة تلقائيًا)
+npm install            # تثبيت الاعتماديات
+npm run setup          # prisma db push + seed (يحمّل reference_data.json كاملًا)
+npm run test           # اختبارات المحرك (77 اختبارًا)
+npm run dev            # خادم التطوير على المنفذ 3000 (npm run dev يشغّل ensure-db أولًا)
+npm run build          # prisma generate && next build
+```
+
+### متغيرات البيئة
+
+| المتغير | الوظيفة |
+|---|---|
+| `DATABASE_URL` | رابط PostgreSQL. محليًا: Session pooler (منفذ 5432). على Vercel: Transaction pooler (منفذ 6543 مع `?pgbouncer=true&connection_limit=1`). |
+| `AUTH_SECRET` | سر توقيع جلسات الدخول (HMAC). إلزامي في الإنتاج. |
+
+مثال `.env` محلي (غير مرفوع إلى Git):
+
+```
+DATABASE_URL="postgresql://postgres.<ref>:<encoded-password>@aws-1-<region>.pooler.supabase.com:5432/postgres"
+AUTH_SECRET="<random-48-chars>"
 ```
 
 ### حسابات الدخول (كلمة المرور `demo1234`)
@@ -123,3 +138,35 @@ Company، Application، FinancialStatement (حقول القالب V25 لكل س�
 - المرجع القطاعي أولي للاختبار وليس خليجيًا.
 - «مراجعة بطاقات الأسئلة» (المشكلة 8) غير منجزة — قرار فريق.
 - القرارات المعلّقة (القسم 13) معروضة كإعدادات بحالة «معلّق» ولا تُخفى.
+
+## النشر (Supabase + Vercel)
+
+| العنصر | القيمة |
+|---|---|
+| قاعدة البيانات | Supabase Postgres — `blhllhpxjxkjnxzsfghf.supabase.co` (منطقة `ap-southeast-1`) |
+| المستودع | `github.com/salahudinhasn-lang/investnow` (الفرع `main`) |
+| مشروع Vercel | `finumes/investnow` — Framework: Next.js، منطقة الدوال: `sin1` (سنغافورة، نفس منطقة القاعدة) |
+| أمر البناء | `prisma generate && next build` (مضبوط في `vercel.json`) |
+
+### متغيرات Vercel المطلوبة (Production + Preview)
+
+```
+DATABASE_URL=postgresql://postgres.blhllhpxjxkjnxzsfghf:<ENCODED_PASSWORD>@aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1
+AUTH_SECRET=<نفس السر المحلي أو سر إنتاجي جديد>
+```
+
+كلمة المرور تُرمَّز URL (مثال: `@` ← `%40`). استخدم منفذ **6543** مع `pgbouncer=true` على Vercel لأن كل نسخة Serverless تفتح اتصالها الخاص، والمنفذ 5432 (Session) مخصص لـ`prisma db push` والبذر من جهاز المطوّر.
+
+### خطوات النشر
+
+```bash
+git push origin main                      # Vercel يبني تلقائيًا عند كل دفع
+# أول مرة فقط، لتطبيق المخطط وبذر البيانات على Supabase:
+npx prisma db push && npm run db:seed
+```
+
+### ملاحظات بيئة Vercel
+
+- **PDF**: لا يوجد LibreOffice في Serverless، فمسار `?format=pdf` يعيد تقرير HTML عربي RTL جاهزًا للطباعة/الحفظ PDF (ترويسة `X-Report-Format: html-fallback`) بدل الخطأ 500. تصدير Excel يعمل كما هو.
+- **الاتصالات**: `connection_limit=1` لكل نسخة يمنع استنزاف حد Supabase؛ أضف `pgbouncer=true` لتجاوز Prepared Statements غير المدعومة في وضع Transaction.
+- **البيانات**: `prisma db push` لا يحذف بيانات موجودة عند تطابق المخطط؛ البذر idempotent لكل جداول المرجع والمستخدمين وطلبي الديمو.

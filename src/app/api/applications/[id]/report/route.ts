@@ -11,6 +11,11 @@ import { promisify } from 'util';
 
 const exec = promisify(execFile);
 
+/**
+ * تقرير الطلب: Excel (دائمًا) و PDF.
+ * تحويل HTML ← PDF يحتاج LibreOffice (`soffice`) وهو غير متاح على بيئات Serverless مثل Vercel،
+ * لذا عند غيابه نُعيد تقرير HTML كاملًا (RTL) قابلًا للطباعة/الحفظ كـ PDF بدل إسقاط الطلب بـ500.
+ */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const s = await requireSession();
   const { id } = await params;
@@ -30,19 +35,35 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     });
   }
   if (format === 'pdf') {
-    // HTML عربي RTL ← PDF عبر LibreOffice (يدعم تشكيل العربية بشكل صحيح)
     const html = buildHtmlReport(input, out, meta);
-    const dir = await mkdtemp(join(tmpdir(), 'crp-'));
+    // HTML عربي RTL ← PDF عبر LibreOffice (يدعم تشكيل العربية بشكل صحيح)
+    let dir: string | null = null;
     try {
+      dir = await mkdtemp(join(tmpdir(), 'crp-'));
       const htmlPath = join(dir, 'report.html');
       await writeFile(htmlPath, html, 'utf8');
-      await exec('soffice', ['--headless', '--convert-to', 'pdf:writer_web_pdf_Export', '--outdir', dir, htmlPath], { timeout: 120000 });
+      await exec('soffice', ['--headless', '--convert-to', 'pdf:writer_web_pdf_Export', '--outdir', dir, htmlPath], {
+        timeout: 120000,
+      });
       const pdf = await readFile(join(dir, 'report.pdf'));
       return new Response(new Uint8Array(pdf), {
         headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="report-${app.code}.pdf"` },
       });
+    } catch {
+      // لا LibreOffice على هذا الخادم: أرسل HTML جاهزًا للطباعة (المتصفح يحفظه PDF بجودة كاملة)
+      const banner = `<div style="margin:0 0 16px;padding:10px 14px;border:1px solid #f0c36d;background:#fff8e6;border-radius:8px;font-size:12px">
+توليد PDF آليًا غير متاح على هذا الخادم (LibreOffice غير مثبَّت). استخدم <b>طباعة المتصفح ← حفظ كـ PDF</b> للحصول على نفس التقرير بجودة كاملة.
+</div>`;
+      const printable = html.replace('<body>', `<body>${banner}`);
+      return new Response(printable, {
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Disposition': `inline; filename="report-${app.code}.html"`,
+          'X-Report-Format': 'html-fallback',
+        },
+      });
     } finally {
-      await rm(dir, { recursive: true, force: true });
+      if (dir) await rm(dir, { recursive: true, force: true }).catch(() => {});
     }
   }
   return new Response('صيغة غير مدعومة', { status: 400 });

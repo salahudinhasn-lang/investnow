@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
- * ensure-db — تأمين جاهزية قاعدة البيانات قبل انطلاق خادم التطوير (`bun run dev`).
- * يعالج فشل Bun في تشغيل postinstall لحزمة Prisma (لا يتولّد Prisma Client تلقائيًا)
- * ويضمن وجود المخطط والمستخدمين في db/custom.db. لا يُسقط انطلاق الخادم أبدًا (يخرج 0 دائمًا).
+ * ensure-db — تأمين جاهزية قاعدة البيانات قبل انطلاق خادم التطوير.
+ *
+ * - PostgreSQL (Supabase): يتحقق من الاتصال، وإن كان المخطط غير مطبَّق يطبّقه (prisma db push)
+ *   ثم يبذر البيانات عند خلو جدول المستخدمين.
+ * - لا يُسقط انطلاق الخادم أبدًا (يخرج 0 دائمًا)؛ الفشل هنا لا يمنع `next dev`.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -10,36 +12,55 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const root = process.cwd();
-const canonical = path.join(root, 'db', 'custom.db');
 const log = (...a) => console.log('[ensure-db]', ...a);
 
+/** قراءة .env يدويًا (السكربت يعمل قبل أن يحمّل Next متغيرات البيئة) */
+function loadEnvFile() {
+  const file = path.join(root, '.env');
+  if (!fs.existsSync(file)) return;
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const m = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/.exec(line);
+    if (!m || line.trim().startsWith('#')) continue;
+    let v = m[2].trim();
+    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+    if (process.env[m[1]] === undefined) process.env[m[1]] = v;
+  }
+}
+
+loadEnvFile();
+
 function run(rel, args) {
-  const bin = path.join(root, 'node_modules', '.bin', rel);
-  const r = spawnSync(bin, args, { cwd: root, encoding: 'utf8', env: process.env });
+  const bin = path.join(root, 'node_modules', '.bin', rel + (process.platform === 'win32' ? '.cmd' : ''));
+  const r = spawnSync(bin, args, { cwd: root, encoding: 'utf8', env: process.env, shell: process.platform === 'win32' });
   if (r.status !== 0) log(`فشل ${rel} ${args.join(' ')}:`, String(r.stderr || r.stdout || r.error || '').trim().slice(0, 400));
   return r.status === 0;
 }
 
-// 1) حل مسار القاعدة حتميًا (نفس قاعدة src/lib/db.ts) — مطلق دائمًا حتى يتطابق CLI مع زمن التشغيل
-let file = null;
-if (process.env.DATABASE_URL?.startsWith('file:')) {
-  const p = process.env.DATABASE_URL.slice('file:'.length);
-  file = path.isAbsolute(p) ? p : canonical;
+const url = process.env.DATABASE_URL ?? '';
+if (!url.startsWith('postgres')) {
+  log('DATABASE_URL ليس رابط PostgreSQL — تخطّي تهيئة القاعدة (المتوقع: postgresql://…)');
+  process.exit(0);
 }
-if (!file || !fs.existsSync(path.dirname(file))) file = canonical;
-fs.mkdirSync(path.dirname(file), { recursive: true });
-process.env.DATABASE_URL = `file:${file}`;
-log('قاعدة البيانات:', process.env.DATABASE_URL);
 
-// 2) Prisma Client جاهز؟ وإلا ولّده
+// أظهر المضيف فقط بلا كلمة المرور
+try {
+  const u = new URL(url);
+  log('قاعدة البيانات:', `${u.hostname}:${u.port || 5432}${u.pathname}`);
+} catch {
+  log('تعذر تحليل DATABASE_URL');
+}
+
 const require = createRequire(import.meta.url);
+
 async function openClient() {
   try {
     const { PrismaClient } = require('@prisma/client');
-    const prisma = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL });
+    const prisma = new PrismaClient({ datasourceUrl: url });
     await prisma.$connect();
+    await prisma.$queryRaw`select 1`;
     return prisma;
-  } catch {
+  } catch (e) {
+    log('تعذر الاتصال:', String(e?.message || e).slice(0, 200));
     return null;
   }
 }
@@ -50,25 +71,31 @@ if (!prisma) {
   prisma = await openClient();
 }
 if (!prisma) {
-  log('Prisma Client غير جاهز بعد — يُكمل الخادم الانطلاق');
+  log('Prisma Client غير جاهز — يُكمل الخادم الانطلاق');
   process.exit(0);
 }
 
-// 3) المخطط محدّث دائمًا (db push لا يغيّر شيئًا عند التطابق) + بذر البيانات عند الحاجة فقط
-run('prisma', ['db', 'push', '--skip-generate']);
-let users = 0;
+// هل المخطط مطبَّق؟
+let users = -1;
 try {
   users = await prisma.user.count();
-} catch (e) {
-  log('تعذر قراءة جدول المستخدمين:', String(e?.message || e).slice(0, 200));
-  users = 0;
+} catch {
+  log('المخطط غير مطبَّق أو ناقص — تطبيق prisma db push');
+  run('prisma', ['db', 'push', '--skip-generate']);
+  try {
+    users = await prisma.user.count();
+  } catch (e) {
+    log('تعذر قراءة جدول المستخدمين:', String(e?.message || e).slice(0, 200));
+    users = -1;
+  }
 }
 await prisma.$disconnect().catch(() => {});
 
 if (users === 0) {
   log('قاعدة فارغة — بذر البيانات المرجعية والمستخدمين');
-  run('tsx', ['prisma/seed.ts']);
-} else {
+  run('npm', ['run', 'db:seed']);
+} else if (users > 0) {
   log(`جاهزة — ${users} مستخدمًا`);
 }
+
 process.exit(0);
