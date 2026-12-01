@@ -47,11 +47,11 @@ describe('الحالة الذهبية (demo)', () => {
     expect(golden.totalScore!).toBeLessThanOrEqual(6.50);
   });
 
-  it('التوصية: تحليل أعمق بسبب بوابة التوزيعات (بعد تطبيق ما بعد التمويل)', () => {
-    expect(golden.decision.level).toBe('تحليل أعمق مطلوب');
-    expect(golden.decision.reasons.some((r) => r.key === 'deep_div')).toBe(true);
+  it('التوصية: قبول — توزيعات 2028 (8M) تُبقي مجموع التوزيعات ≤ 25% من صافي الربح المتوقع فلا تُشتعل بوابة التحليل الأعمق', () => {
+    expect(golden.decision.level).toBe('قبول');
+    expect(golden.decision.reasons.some((r) => r.key === 'deep_div')).toBe(false);
     expect(golden.decision.scoreLabel).toBe('معتمدة');
-    expect(golden.decision.decisiveReason).not.toBeNull();
+    expect(golden.decision.blockedBy).toEqual([]);
   });
 
   it('ما بعد التمويل مُطبَّق بوزن فعلي (قاعدة الأدنى)', () => {

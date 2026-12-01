@@ -1,11 +1,11 @@
 import { prisma } from '@/lib/db';
-import { requireSession, requireWriter } from '@/lib/auth';
+import { requireSession, requireWriter, HttpError } from '@/lib/auth';
 import { handle, readJson } from '@/lib/api';
 import { audit } from '@/lib/audit';
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   return handle(async () => {
-    await requireSession();
+    const s = await requireSession();
     const { id } = await params;
     const app = await prisma.application.findUnique({
       where: { id },
@@ -15,6 +15,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       },
     });
     if (!app) throw new Error('الطلب غير موجود');
+    // المحلل يفتح طلباته فقط؛ بقية الأدوار تفتح الكل
+    if (s.role === 'ANALYST' && app.ownerId !== s.uid) throw new HttpError(403, 'هذا الطلب ليس من إنشائك');
     const questions = await prisma.question.findMany({ include: { options: true, stageCoeffs: true }, orderBy: { id: 'asc' } });
     const docDefs = await prisma.documentDef.findMany({ orderBy: { id: 'asc' } });
     const indicators = await prisma.indicator.findMany();

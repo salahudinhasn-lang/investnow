@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('analyst@demo.sa');
+  const [email, setEmail] = useState('accept@demo.sa');
   const [password, setPassword] = useState('demo1234');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -41,8 +41,13 @@ export default function LoginPage() {
           <button className="btn-primary w-full" disabled={busy}>{busy ? 'جارٍ الدخول…' : 'دخول'}</button>
         </form>
         <div className="mt-5 text-xs text-slate-500 leading-6 border-t border-slate-100 pt-3">
-          حسابات تجريبية (كلمة المرور <span className="num">demo1234</span>):
-          <div className="num" dir="ltr">analyst@demo.sa · reviewer@demo.sa · committee@demo.sa · policy@demo.sa · auditor@demo.sa</div>
+          حسابات الديمو الثلاثة (كلمة المرور <span className="num">demo1234</span>):
+          <div className="mt-1 space-y-1">
+            <div className="num" dir="ltr">empty@demo.sa — حساب فارغ بلا طلبات</div>
+            <div className="num" dir="ltr">accept@demo.sa — طلب ديمو بنتيجة قبول (DEMO-001)</div>
+            <div className="num" dir="ltr">reject@demo.sa — طلب ديمو بنتيجة رفض (DEMO-002)</div>
+          </div>
+          <div className="mt-2">بقية الأدوار: <span className="num" dir="ltr">reviewer@ · committee@ · policy@ · auditor@demo.sa</span></div>
         </div>
       </div>
     </main>

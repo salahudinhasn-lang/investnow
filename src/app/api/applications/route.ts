@@ -5,8 +5,11 @@ import { audit } from '@/lib/audit';
 
 export async function GET() {
   return handle(async () => {
-    await requireSession();
+    const s = await requireSession();
+    // المحلل يرى طلباته فقط؛ بقية الأدوار (مراجع/لجنة/سياسة/مدقق) ترى الكل
+    const where = s.role === 'ANALYST' ? { ownerId: s.uid } : {};
     const apps = await prisma.application.findMany({
+      where,
       include: { company: true, decisions: { orderBy: { at: 'desc' }, take: 1 } },
       // ملاحظة: id موجود في النموذج ويُعاد دائمًا
       orderBy: { createdAt: 'desc' },
@@ -36,7 +39,7 @@ export async function POST(req: Request) {
     });
     const app = await prisma.application.create({
       data: {
-        companyId: company.id, code, type: body.type, amount: body.amount ?? null,
+        companyId: company.id, code, ownerId: s.uid, type: body.type, amount: body.amount ?? null,
         tenorMonths: body.tenorMonths ?? null, uses: body.uses ?? '', status: 'مسودة',
       },
     });

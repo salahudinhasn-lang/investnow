@@ -26,6 +26,7 @@ model User {
   createdAt    DateTime @default(now())
   auditLogs    AuditLog[]
   decisions    Decision[]
+  ownedApps    Application[] @relation("OwnedApplications")
 }
 
 // ============ الشركة والطلب ============
@@ -52,6 +53,8 @@ model Application {
   id                  String   @id @default(cuid())
   companyId           String
   company             Company  @relation(fields: [companyId], references: [id])
+  ownerId             String?                          // المالك (محلل) — بلا مالك = مشترك للمراجعة/اللجنة/المدقق
+  owner               User?    @relation("OwnedApplications", fields: [ownerId], references: [id])
   code                String   @unique
   type                String   @default("تمويل دين") // تمويل دين / استثمار / مختلط
   amount              Float?
