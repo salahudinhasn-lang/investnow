@@ -1,0 +1,9 @@
+# ملفات لا تُرفع إلى بناء Vercel (الأسرار تُضبط في إعدادات المشروع، لا في ملفات محلية)
+.env
+.env.local
+.env.*.local
+.env.check
+.env.check2
+db/
+tests/
+.vercel/

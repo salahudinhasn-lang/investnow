@@ -14,3 +14,6 @@ download/
 # لقطات قاعدة SQLite القديمة (لم تعد مستخدمة بعد التحويل إلى PostgreSQL)
 db/*.db
 db/*.db-journal
+
+.vercel
+.env*.local
