@@ -143,6 +143,7 @@ Company، Application، FinancialStatement (حقول القالب V25 لكل س�
 
 | العنصر | القيمة |
 |---|---|
+| رابط المنصة (إنتاج) | https://investnow-finumes-projects.vercel.app (وhttps://investnow-sigma.vercel.app) |
 | قاعدة البيانات | Supabase Postgres — `blhllhpxjxkjnxzsfghf.supabase.co` (منطقة `ap-southeast-1`) |
 | المستودع | `github.com/salahudinhasn-lang/investnow` (الفرع `main`) |
 | مشروع Vercel | `finumes/investnow` — Framework: Next.js، منطقة الدوال: `sin1` (سنغافورة، نفس منطقة القاعدة) |
