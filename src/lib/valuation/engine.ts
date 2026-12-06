@@ -26,7 +26,7 @@ export function computeWacc(input: ValuationInput): number {
   const rf = safe(c?.riskFreeRate, 0.045);
   const stage = safe(P.dcf?.stagePremia?.[input.stage], safe(M.stagePremia?.[input.stage], 0.2));
   const size = safe(M.sizePremium?.[sizeBucket(input.revenue)], 0.035);
-  const raw = rf + beta * erp + crp + stage + size;
+  const raw = rf + beta * (erp + crp) + stage + size;
   return clamp(raw, P.dcf.minWacc, P.dcf.maxWacc);
 }
 
