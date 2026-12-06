@@ -155,3 +155,71 @@ describe('ربط الأجوبة بالمحرك', () => {
     expect(r.investorStakePct).toBeGreaterThan(0);
   });
 });
+
+describe('الأسئلة المالية والإدارية تغيّر النتيجة', () => {
+  const b = bank as unknown as QuestionBank;
+  const baseAnswers: Record<string, unknown> = {
+    company_name: 'شركة اختبار',
+    country: 'sa',
+    sector: 'software',
+    stage: 'seed',
+    revenue_ttm: 2_000_000,
+    ebitda_ttm: -600_000,
+    cash_balance: 1_000_000,
+    total_debt: 0,
+    raise_amount: 4_000_000,
+    revenue_cagr_5y: 50,
+    ebitda_margin_expected: 18,
+    terminal_growth: 2,
+    exit_horizon_years: 5,
+    shares_outstanding: 1_000_000,
+    stake: 'minority',
+  };
+  const dcfValue = (a: Record<string, unknown>) => {
+    const r = runValuation(answersToInput(a, b), { completeness: 0.8 });
+    return r.methods.find((m) => m.key === 'dcf')?.value ?? 0;
+  };
+  const vcValue = (a: Record<string, unknown>) => {
+    const r = runValuation(answersToInput(a, b), { completeness: 0.8 });
+    return r.methods.find((m) => m.key === 'vc')?.value ?? 0;
+  };
+
+  it('الزكاة 2.5% ترفع DCF مقابل ضريبة 20%', () => {
+    expect(dcfValue({ ...baseAnswers, tax_regime: 'zakat' })).toBeGreaterThan(dcfValue({ ...baseAnswers, tax_regime: 'income_tax_20' }));
+  });
+
+  it('CAPEX الفعلي يخفض DCF عند ارتفاعه', () => {
+    const lowCapex = dcfValue({ ...baseAnswers, capex_ttm: 40_000 });
+    const highCapex = dcfValue({ ...baseAnswers, capex_ttm: 400_000 });
+    expect(highCapex).toBeLessThan(lowCapex);
+  });
+
+  it('جودة الإيراد: إيراد متكرر عالٍ يرفع VC مقابل إيراد معاملاتي', () => {
+    const recurring = vcValue({ ...baseAnswers, revenue_model: 'subscription', recurring_revenue_share: 90, churn: 2, contract_length_months: 12 });
+    const transactional = vcValue({ ...baseAnswers, revenue_model: 'services', recurring_revenue_share: 5, churn: 20 });
+    expect(recurring).toBeGreaterThan(transactional);
+  });
+
+  it('خيارات الموظفين ESOP تخفض سعر السهم عبر الأسهم المخففة', () => {
+    const noEsop = answersToInput({ ...baseAnswers, esop: 0 }, b);
+    const withEsop = answersToInput({ ...baseAnswers, esop: 10 }, b);
+    const price = (i: typeof noEsop) => runValuation(i, { completeness: 0.8 }).sharePrice ?? 0;
+    expect(withEsop.sharesOutstanding).toBeGreaterThan(noEsop.sharesOutstanding ?? 0);
+    expect(price(withEsop)).toBeLessThan(price(noEsop));
+  });
+
+  it('التقييم السابق يُقارن في ملاحظات النتيجة', () => {
+    const r = runValuation(answersToInput({ ...baseAnswers, pre_money_valuation: 9_000_000 }, b), { completeness: 0.8 });
+    expect(r.notes.join(' ')).toContain('التقييم السابق قبل الجولة');
+  });
+
+  it('كل عوامل المخاطر الثلاثة المستخدمة سابقًا (تنفيذ/تركّز/عملة) تغيّر مجموع RFS', () => {
+    const neutral = runValuation(answersToInput(baseAnswers, b), { completeness: 0.8 });
+    const risky = runValuation(
+      answersToInput({ ...baseAnswers, execution_risk: 5, concentration_risk: 5, currency_risk: 5 }, b),
+      { completeness: 0.8 },
+    );
+    const rfs = (x: typeof neutral) => x.methods.find((m) => m.key === 'rfs')?.value ?? 0;
+    expect(rfs(risky)).toBeLessThan(rfs(neutral));
+  });
+});

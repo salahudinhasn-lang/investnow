@@ -40,6 +40,16 @@ export function teamScore(a: Bag): number {
   if (n(a.founders_count, 1) >= 2) s += 0.2;
   if (n(a.advisors_count, 0) >= 2) s += 0.1;
 
+  const employees = n(a.employees_count, 0);
+  if (employees >= 25) s += 0.35;
+  else if (employees >= 8) s += 0.2;
+
+  const founded = n(a.founded_year, 0);
+  if (founded > 1900) {
+    const age = new Date().getFullYear() - founded;
+    if (age >= 3) s += 0.15;
+  }
+
   const turnover = n(a.turnover_rate, 0);
   if (turnover > 30) s -= 0.5;
   else if (turnover > 15) s -= 0.25;
@@ -73,6 +83,16 @@ export function marketScore(a: Bag): number {
   if (cycle > 0 && cycle <= 3) s += 0.25;
   else if (cycle > 12) s -= 0.3;
 
+  // جودة تعريف السوق: SAM أصغر من TAM، وSOM أصغر من SAM
+  const sam = n(a.sam, 0);
+  const som = n(a.som, 0);
+  if (sam > 0 && sam < tam) s += 0.1;
+  if (som > 0 && (sam === 0 || som < sam)) s += 0.15;
+
+  const share = n(a.market_share, 0);
+  if (share >= 3) s += 0.2;
+  else if (share > 0 && share < 0.5) s -= 0.1;
+
   return clamp(s);
 }
 
@@ -100,6 +120,16 @@ export function productScore(a: Bag): number {
   if (licenses.length > 0 && !licenses.includes('none')) s += 0.35;
 
   s += (n(a.scalability, 3) - 3) * 0.25;
+
+  // قابلية التقليد: تكلفة إعادة البناء مقابل الإيراد الحالي
+  const replication = n(a.replication_cost, 0);
+  const revenue = n(a.revenue_ttm, 0);
+  if (replication > 0 && revenue > 0) {
+    const ratio = replication / revenue;
+    if (ratio >= 5) s += 0.4;
+    else if (ratio >= 2) s += 0.2;
+    else if (ratio < 0.5) s -= 0.2;
+  }
   return clamp(s);
 }
 
@@ -120,6 +150,11 @@ export function competitionScore(a: Bag): number {
   if (copy >= 18) s += 0.4;
   else if (copy >= 12) s += 0.2;
   else if (copy > 0 && copy < 6) s -= 0.3;
+
+  const barriers = n(a.entry_barriers, 0);
+  if (barriers > 0) s += (barriers - 3) * 0.15;
+
+  if (a.regulatory_advantage === true) s += 0.3;
 
   return clamp(s);
 }
@@ -151,6 +186,17 @@ export function marketingScore(a: Bag): number {
   else if (sp === 'references') s += 0.2;
   else if (sp === 'reviews') s += 0.1;
 
+  // جودة الإيراد: اشتراكي، ومدة عقد، وفقدان عملاء
+  const recurring = n(a.recurring_revenue_share, 0);
+  if (recurring >= 70) s += 0.3;
+  else if (recurring >= 40) s += 0.15;
+
+  const churn = n(a.churn, -1);
+  if (churn >= 0 && churn <= 5) s += 0.25;
+  else if (churn > 15) s -= 0.35;
+
+  if (n(a.contract_length_months, 0) >= 12) s += 0.2;
+
   return clamp(s);
 }
 
@@ -164,6 +210,11 @@ export function fundingNeedScore(a: Bag): number {
   else if (runway > 0 && runway < 12) s -= 0.3;
 
   if (a.next_round === true) s -= 0.3;
+
+  const raised = n(a.total_raised, 0);
+  const raise = n(a.raise_amount, 0);
+  if (raised > 0 && raise > 0 && raised >= raise) s += 0.2;
+
   return clamp(s);
 }
 
@@ -216,19 +267,74 @@ export function riskFactors(a: Bag, stage: string): Record<string, number> {
   const reputation = has(a.brand_strength) ? clamp(n(a.brand_strength, 3) - 3, -2, 2) : 0;
 
   return {
-    rfs_management: inv(a.key_person_risk) + (governance.includes('board') ? 0.5 : 0),
+    // الإدارة: مخاطر الشخص الرئيسي وتعقيد التنفيذ، مع مكافأة على مجلس إدارة
+    rfs_management: (inv(a.key_person_risk) + inv(a.execution_risk)) / 2 + (governance.includes('board') ? 0.5 : 0),
     rfs_stage: stageScore,
     rfs_legislation: inv(a.regulatory_risk),
     rfs_manufacturing: has(a.supplier_dependency) ? (n(a.supplier_dependency, 0) > 50 ? -1 : 0.5) : 0,
-    rfs_sales: sales,
+    // المخاطر التجارية: تركّز العملاء + خطر التركّز المُصرّح به
+    rfs_sales: (sales + inv(a.concentration_risk)) / 2,
     rfs_marketing: inv(a.market_risk),
     rfs_competition: inv(a.competition_risk),
     rfs_technology: inv(a.technology_risk),
     rfs_litigation: litigation,
-    rfs_international: inv(a.geopolitical_risk),
+    // المخاطر الدولية: جيوسياسية + عملة
+    rfs_international: (inv(a.geopolitical_risk) + inv(a.currency_risk)) / 2,
     rfs_reputation: reputation,
     rfs_funding: inv(a.funding_liquidity_risk),
   };
+}
+
+/**
+ * معدل الضريبة/الزكاة الفعلي من النظام المختار.
+ * الزكاة 2.5% على الوعاء الزكوي وتُقارب هنا كنسبة من الأرباح؛ المختلط يأخذ 20% على الجزء الأجنبي.
+ */
+export function taxRateFor(a: Bag, countryTax: number): number {
+  const regime = String(a.tax_regime ?? 'unknown');
+  if (regime === 'zakat') return 0.025;
+  if (regime === 'income_tax_20') return 0.2;
+  if (regime === 'mixed') return 0.2;
+  if (regime === 'exempt') return 0;
+  return countryTax;
+}
+
+/** معامل جودة الإيراد 0.6–1.3 (متكرر، مدة عقد، churn، نموذج العمل) */
+export function revenueQuality(a: Bag): number {
+  let q = 0.9;
+  const recurring = clamp(n(a.recurring_revenue_share, 0) / 100, 0, 1);
+  if (recurring > 0) q += recurring * 0.25;
+
+  const churn = n(a.churn, 0);
+  if (churn > 0) q -= Math.min(0.25, (churn / 100) * 1.2);
+
+  if (n(a.contract_length_months, 0) >= 12) q += 0.08;
+
+  const model = String(a.revenue_model ?? '');
+  if (model === 'services') q -= 0.12;
+  else if (model === 'subscription' || model === 'license') q += 0.06;
+
+  return Math.min(1.3, Math.max(0.6, q));
+}
+
+/** capex كنسبة من الإيراد من القوائم الفعلية، مع حد أدنى/أعلى معقول */
+export function capexRatio(a: Bag, revenue: number, fallback?: number): number | undefined {
+  const capex = n(a.capex_ttm, 0);
+  if (capex > 0 && revenue > 0) return Math.min(0.25, Math.max(0.005, capex / revenue));
+  return fallback;
+}
+
+/** رأس المال العامل كنسبة من الإيراد من القوائم الفعلية */
+export function nwcRatio(a: Bag, revenue: number, fallback?: number): number | undefined {
+  const wc = n(a.working_capital, 0);
+  if (wc > 0 && revenue > 0) return Math.min(0.4, Math.max(0, wc / revenue));
+  return fallback;
+}
+
+/** عمر الشركة بالسنوات من سنة التأسيس */
+export function companyAge(a: Bag): number {
+  const founded = n(a.founded_year, 0);
+  if (founded < 1900) return 0;
+  return Math.max(0, new Date().getFullYear() - founded);
 }
 
 /** تحويلات المرجع: الدولة والمرحلة والقطاع */

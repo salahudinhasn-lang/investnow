@@ -12,36 +12,138 @@
     "multiples": "مضاعفات السوق (Multiples)"
   },
   "weights": {
-    "idea": { "scorecard": 0.35, "berkus": 0.35, "rfs": 0.3, "vc": 0, "dcf": 0, "multiples": 0 },
-    "seed": { "scorecard": 0.3, "berkus": 0.15, "rfs": 0.15, "vc": 0.25, "dcf": 0.1, "multiples": 0.05 },
-    "early": { "scorecard": 0.15, "berkus": 0, "rfs": 0.05, "vc": 0.25, "dcf": 0.3, "multiples": 0.25 },
-    "growth": { "scorecard": 0.05, "berkus": 0, "rfs": 0, "vc": 0.2, "dcf": 0.35, "multiples": 0.4 },
-    "mature": { "scorecard": 0, "berkus": 0, "rfs": 0, "vc": 0, "dcf": 0.5, "multiples": 0.5 }
+    "idea": {
+      "scorecard": 0.35,
+      "berkus": 0.35,
+      "rfs": 0.3,
+      "vc": 0,
+      "dcf": 0,
+      "multiples": 0
+    },
+    "seed": {
+      "scorecard": 0.3,
+      "berkus": 0.15,
+      "rfs": 0.15,
+      "vc": 0.25,
+      "dcf": 0.1,
+      "multiples": 0.05
+    },
+    "early": {
+      "scorecard": 0.15,
+      "berkus": 0,
+      "rfs": 0.05,
+      "vc": 0.25,
+      "dcf": 0.3,
+      "multiples": 0.25
+    },
+    "growth": {
+      "scorecard": 0.05,
+      "berkus": 0,
+      "rfs": 0,
+      "vc": 0.2,
+      "dcf": 0.35,
+      "multiples": 0.4
+    },
+    "mature": {
+      "scorecard": 0,
+      "berkus": 0,
+      "rfs": 0,
+      "vc": 0,
+      "dcf": 0.5,
+      "multiples": 0.5
+    }
   },
   "scorecard": {
-    "baseByStage": { "idea": 3000000, "seed": 6000000, "early": 12000000, "growth": 30000000, "mature": 60000000 },
+    "baseByStage": {
+      "idea": 3000000,
+      "seed": 6000000,
+      "early": 12000000,
+      "growth": 30000000,
+      "mature": 60000000
+    },
     "factors": [
-      { "key": "team", "weight": 0.3, "source": "team_score" },
-      { "key": "market", "weight": 0.25, "source": "market_score" },
-      { "key": "product", "weight": 0.15, "source": "product_score" },
-      { "key": "competition", "weight": 0.1, "source": "competition_score" },
-      { "key": "marketing", "weight": 0.1, "source": "marketing_score" },
-      { "key": "fundingNeed", "weight": 0.05, "source": "funding_need_score" },
-      { "key": "other", "weight": 0.05, "source": "other_score" }
+      {
+        "key": "team",
+        "weight": 0.3,
+        "source": "team_score"
+      },
+      {
+        "key": "market",
+        "weight": 0.25,
+        "source": "market_score"
+      },
+      {
+        "key": "product",
+        "weight": 0.15,
+        "source": "product_score"
+      },
+      {
+        "key": "competition",
+        "weight": 0.1,
+        "source": "competition_score"
+      },
+      {
+        "key": "marketing",
+        "weight": 0.1,
+        "source": "marketing_score"
+      },
+      {
+        "key": "fundingNeed",
+        "weight": 0.05,
+        "source": "funding_need_score"
+      },
+      {
+        "key": "other",
+        "weight": 0.05,
+        "source": "other_score"
+      }
     ]
   },
   "berkus": {
-    "totalByCountry": { "SA": 8000000, "AE": 7800000, "QA": 7500000, "KW": 7200000, "BH": 7000000, "OM": 6800000 },
+    "totalByCountry": {
+      "SA": 8000000,
+      "AE": 7800000,
+      "QA": 7500000,
+      "KW": 7200000,
+      "BH": 7000000,
+      "OM": 6800000
+    },
     "factors": [
-      { "key": "idea", "label": "فكرة سليمة", "source": "berkus_idea" },
-      { "key": "prototype", "label": "نموذج أولي/منتج", "source": "berkus_prototype" },
-      { "key": "team", "label": "فريق إدارة عالي الجودة", "source": "berkus_team" },
-      { "key": "relationships", "label": "علاقات استراتيجية", "source": "berkus_relationships" },
-      { "key": "sales", "label": "مبيعات/عقود أولية", "source": "berkus_sales" }
+      {
+        "key": "idea",
+        "label": "فكرة سليمة",
+        "source": "berkus_idea"
+      },
+      {
+        "key": "prototype",
+        "label": "نموذج أولي/منتج",
+        "source": "berkus_prototype"
+      },
+      {
+        "key": "team",
+        "label": "فريق إدارة عالي الجودة",
+        "source": "berkus_team"
+      },
+      {
+        "key": "relationships",
+        "label": "علاقات استراتيجية",
+        "source": "berkus_relationships"
+      },
+      {
+        "key": "sales",
+        "label": "مبيعات/عقود أولية",
+        "source": "berkus_sales"
+      }
     ]
   },
   "rfs": {
-    "baseByStage": { "idea": 3000000, "seed": 6000000, "early": 12000000, "growth": 30000000, "mature": 60000000 },
+    "baseByStage": {
+      "idea": 3000000,
+      "seed": 6000000,
+      "early": 12000000,
+      "growth": 30000000,
+      "mature": 60000000
+    },
     "stepPct": 0.06,
     "factors": [
       "rfs_management",
@@ -59,13 +161,19 @@
     ]
   },
   "vc": {
-    "targetIrrByStage": { "idea": 0.7, "seed": 0.55, "early": 0.4, "growth": 0.28, "mature": 0.18 },
+    "targetIrrByStage": {
+      "idea": 0.6,
+      "seed": 0.42,
+      "early": 0.35,
+      "growth": 0.26,
+      "mature": 0.18
+    },
     "defaultExitYears": 5,
     "minExitYears": 2,
     "maxExitYears": 8
   },
   "dcf": {
-    "projectionYears": 5,
+    "projectionYears": 7,
     "terminalGrowthCap": 0.03,
     "defaultTerminalGrowth": 0.02,
     "taxRateDefault": 0.2,
@@ -74,8 +182,16 @@
     "growthDecay": 0.75,
     "minWacc": 0.1,
     "maxWacc": 0.32,
-    "stagePremia": { "idea": 0.18, "seed": 0.12, "early": 0.08, "growth": 0.04, "mature": 0.015 },
-    "floorNegativeMargin": true
+    "stagePremia": {
+      "idea": 0.18,
+      "seed": 0.12,
+      "early": 0.08,
+      "growth": 0.04,
+      "mature": 0.015
+    },
+    "floorNegativeMargin": true,
+    "marginRampYears": 5,
+    "exitMultipleWeight": 0.5
   },
   "multiples": {
     "growthAdjustment": 0.5,
@@ -84,15 +200,25 @@
     "revenueWeightWhenPositive": 0.4
   },
   "discounts": {
-    "dlom": { "minority": 0.25, "control": 0.1 },
-    "dloc": { "minority": 0.15, "control": 0.0 }
+    "dlom": {
+      "minority": 0.25,
+      "control": 0.1
+    },
+    "dloc": {
+      "minority": 0.15,
+      "control": 0
+    }
   },
   "range": {
     "basePct": 0.22,
     "maxPct": 0.35,
     "completenessPenalty": 0.12
   },
-  "scoreScale": { "min": 1, "max": 5, "neutral": 3 },
+  "scoreScale": {
+    "min": 1,
+    "max": 5,
+    "neutral": 3
+  },
   "defaults": {
     "revenueGrowth": 0.15,
     "grossMargin": 0.4,

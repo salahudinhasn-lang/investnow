@@ -3,6 +3,7 @@ import {
   STAGE_MAP, SECTOR_MAP, COUNTRY_CODE,
   teamScore, marketScore, productScore, competitionScore, marketingScore, fundingNeedScore,
   berkusFactors, riskFactors,
+  taxRateFor, revenueQuality, capexRatio, nwcRatio, companyAge,
 } from './derive';
 
 export interface QuestionOption {
@@ -115,12 +116,19 @@ export function answersToInput(
     other_score: 3,
   };
 
+  const revenue = pick('revenue', 0);
+  const taxRate = taxRateFor(a, -1);
+  const esop = toRatio(a.esop, 0);
+  const sharesRaw = direct.sharesOutstanding !== undefined ? pick('sharesOutstanding', 0) : 0;
+  // الأسهم بعد خيارات الموظفين (أساس مخفف) لسعر السهم العادل
+  const sharesDiluted = sharesRaw > 0 ? sharesRaw * (1 + esop) : 0;
+
   return {
     companyName: String(direct.companyName ?? meta?.companyName ?? 'شركة بدون اسم'),
     country,
     sector,
     stage,
-    revenue: pick('revenue', 0),
+    revenue,
     revenueGrowth: ratio('revenueGrowth', 0.15),
     grossMargin: ratio('grossMargin', 0.4),
     ebitda: pick('ebitda', 0),
@@ -133,8 +141,14 @@ export function answersToInput(
     investment: pick('investment', 0),
     exitYears: pick('exitYears', 5),
     exitMultiple: direct.exitMultiple !== undefined ? pick('exitMultiple', 0) : undefined,
-    sharesOutstanding: direct.sharesOutstanding !== undefined ? pick('sharesOutstanding', 0) : undefined,
+    sharesOutstanding: sharesDiluted > 0 ? sharesDiluted : undefined,
     stake: String(direct.stake ?? 'minority') === 'control' ? 'control' : 'minority',
+    taxRate: taxRate >= 0 ? taxRate : undefined,
+    revenueQuality: revenueQuality(a),
+    capexPct: capexRatio(a, revenue),
+    nwcPct: nwcRatio(a, revenue),
+    expectedPreMoney: toNumber(a.pre_money_valuation, 0) > 0 ? toNumber(a.pre_money_valuation, 0) : undefined,
+    companyAge: companyAge(a),
     scores,
     berkus: berkusFactors(a),
     risks: riskFactors(a, stage),

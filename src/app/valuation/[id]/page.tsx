@@ -14,6 +14,12 @@ const millions = (v: number | null | undefined) => (v === null || v === undefine
 
 const STAGE_LABEL: Record<string, string> = { idea: 'فكرة', seed: 'بذرة', early: 'نمو مبكر', growth: 'نمو', mature: 'ناضجة' };
 const COUNTRY_LABEL: Record<string, string> = { SA: 'السعودية', AE: 'الإمارات', QA: 'قطر', KW: 'الكويت', BH: 'البحرين', OM: 'عمان' };
+const SECTOR_LABEL: Record<string, string> = {
+  tech: 'تقنية وبرمجيات', fintech: 'تقنية مالية', services: 'خدمات', retail: 'تجزئة',
+  food_beverage: 'أغذية ومشروبات', manufacturing: 'تصنيع', logistics: 'لوجستيات',
+  healthcare: 'رعاية صحية', education: 'تعليم', construction: 'مقاولات',
+  real_estate: 'عقار', energy: 'طاقة', media: 'إعلام', telecom: 'اتصالات', utilities: 'مرافق',
+};
 
 export default async function ValuationResultPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
@@ -67,7 +73,7 @@ export default async function ValuationResultPage({ params }: { params: Promise<
               <div className="text-xs font-bold text-brand-600 num">{row.code}</div>
               <h1 className="text-2xl font-extrabold text-slate-800 mt-1">{row.companyName}</h1>
               <div className="text-sm text-slate-500 mt-1">
-                {COUNTRY_LABEL[row.country] ?? row.country} · {STAGE_LABEL[row.stage] ?? row.stage} · {r.sector}
+                {COUNTRY_LABEL[row.country] ?? row.country} · {STAGE_LABEL[row.stage] ?? row.stage} · {SECTOR_LABEL[r.sector] ?? r.sector}
               </div>
             </div>
             <div className="text-end">

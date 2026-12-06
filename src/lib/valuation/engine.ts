@@ -96,24 +96,38 @@ function rfs(input: ValuationInput): MethodResult {
 function vcMethod(input: ValuationInput): MethodResult {
   const years = clamp(safe(input.exitYears, P.vc.defaultExitYears), P.vc.minExitYears, P.vc.maxExitYears);
   const irr = safe(P.vc.targetIrrByStage[input.stage], 0.4);
-  const revenueMultiple = safe(M.sectors[input.sector]?.evRevenue?.mid, 2);
+  const revenueMultiple = safe(M.sectors[input.sector]?.evRevenue?.mid, 2) * clamp(safe(input.revenueQuality, 1), 0.6, 1.3);
   const ebitdaMultiple = safe(input.exitMultiple ?? M.exitMultiples?.[input.sector], P.defaults.exitMultiple);
   const growth = safe(input.forecastGrowth, P.defaults.forecastGrowth);
+  const exitMargin = clamp(safe(input.forecastEbitdaMargin, P.defaults.forecastEbitdaMargin), 0, 0.6);
   const notes: string[] = [];
 
+  const exitRevenue = input.revenue * Math.pow(1 + growth, years);
   let exitValue: number;
   if (input.ebitda > 0) {
     const exitEbitda = input.ebitda * Math.pow(1 + growth, years);
-    exitValue = exitEbitda * ebitdaMultiple;
-    notes.push(`قيمة الخروج = EBITDA بعد ${years} سنوات × مضاعف ${ebitdaMultiple.toFixed(1)}`);
+    exitValue = Math.max(exitEbitda * ebitdaMultiple, exitRevenue * revenueMultiple);
+    notes.push(`قيمة الخروج = إيراد السنة ${years} × مضاعف ${revenueMultiple.toFixed(1)} أو EBITDA × ${ebitdaMultiple.toFixed(1)} (الأعلى)`);
   } else {
-    const exitRevenue = input.revenue * Math.pow(1 + growth, years);
-    exitValue = exitRevenue * revenueMultiple;
-    notes.push(`قيمة الخروج = الإيراد بعد ${years} سنوات × مضاعف إيراد ${revenueMultiple.toFixed(1)}`);
+    // شركة خاسرة تشغيليًا: الإيراد هو الأساس، ويُقارن بمضاعف EBITDA على الهامش المستهدف
+    const byRevenue = exitRevenue * revenueMultiple;
+    const byEbitda = exitRevenue * exitMargin * ebitdaMultiple;
+    exitValue = Math.max(byRevenue, byEbitda);
+    notes.push(
+      `قيمة الخروج = إيراد السنة ${years} (${Math.round(exitRevenue).toLocaleString('ar-SA')} ر.س) × مضاعف إيراد ${revenueMultiple.toFixed(1)}`,
+      `مقارنة بمضاعف EBITDA على هامش مستهدف ${(exitMargin * 100).toFixed(0)}%: ${Math.round(byEbitda).toLocaleString('ar-SA')} ر.س — اعتمدنا الأعلى`,
+    );
   }
   const postMoney = exitValue / Math.pow(1 + irr, years);
-  const preMoney = Math.max(0, postMoney - safe(input.investment, 0));
-  notes.push(`خصم ${(irr * 100).toFixed(0)}% سنويًا لمدة ${years} سنة`, `قيمة ما بعد الاستثمار ${Math.round(postMoney).toLocaleString('ar-SA')} ر.س`);
+  const investment = safe(input.investment, 0);
+  const preMoney = Math.max(0, postMoney - investment);
+  notes.push(
+    `خصم ${(irr * 100).toFixed(0)}% سنويًا لمدة ${years} سنة`,
+    `قيمة ما بعد الاستثمار ${Math.round(postMoney).toLocaleString('ar-SA')} ر.س`,
+  );
+  if (postMoney > 0 && investment > 0) {
+    notes.push(`حصة المستثمر عند هذا السعر ${((investment / postMoney) * 100).toFixed(0)}% مقابل ${Math.round(investment).toLocaleString('ar-SA')} ر.س`);
+  }
   if (preMoney <= 0) {
     return {
       key: 'vc', label: P.methodLabels.vc, value: null, weight: 0, applied: false,
@@ -128,14 +142,15 @@ function dcf(input: ValuationInput): MethodResult {
   const wacc = computeWacc(input);
   const years = P.dcf.projectionYears as number;
   const g = clamp(safe(input.terminalGrowth, P.dcf.defaultTerminalGrowth), 0, Math.min(P.dcf.terminalGrowthCap, wacc - 0.02));
-  const tax = safe(M.countries[input.country]?.corporateTax, P.dcf.taxRateDefault);
+  const tax = safe(input.taxRate, safe(M.countries[input.country]?.corporateTax, P.dcf.taxRateDefault));
   const baseGrowth = safe(input.forecastGrowth, P.defaults.forecastGrowth);
   const decay = safe(P.dcf.growthDecay, 0.75);
   const currentMarginRaw = input.revenue > 0 ? clamp(input.ebitda / input.revenue, -0.5, 0.6) : 0;
   const currentMargin = P.dcf.floorNegativeMargin && currentMarginRaw < 0 ? 0 : currentMarginRaw;
   const targetMargin = clamp(safe(input.forecastEbitdaMargin, P.defaults.forecastEbitdaMargin), -0.5, 0.6);
-  const capexPct = safe(P.dcf.capexPctRevenue, 0.04);
-  const nwcPct = safe(P.dcf.nwcPctRevenue, 0.1);
+  const rampYears = clamp(safe(P.dcf.marginRampYears, years), 1, years);
+  const capexPct = safe(input.capexPct, safe(P.dcf.capexPctRevenue, 0.04));
+  const nwcPct = safe(input.nwcPct, safe(P.dcf.nwcPctRevenue, 0.1));
 
   let revenue = input.revenue;
   let prevRevenue = input.revenue;
@@ -145,7 +160,7 @@ function dcf(input: ValuationInput): MethodResult {
     const growth = baseGrowth * Math.pow(decay, t - 1);
     prevRevenue = revenue;
     revenue = revenue * (1 + growth);
-    const margin = currentMargin + (targetMargin - currentMargin) * (t / years);
+    const margin = currentMargin + (targetMargin - currentMargin) * Math.min(1, t / rampYears);
     const ebitdaT = revenue * margin;
     const capex = revenue * capexPct;
     const dnwc = (revenue - prevRevenue) * nwcPct;
@@ -154,7 +169,14 @@ function dcf(input: ValuationInput): MethodResult {
     pv += fcf / Math.pow(1 + wacc, t);
   }
   const lastFcf = flows[flows.length - 1] ?? 0;
-  const terminal = (lastFcf * (1 + g)) / Math.max(0.02, wacc - g);
+  const gordon = (lastFcf * (1 + g)) / Math.max(0.02, wacc - g);
+  // قيمة نهائية بمضاعف خروج: أدق لشركة نمو لا يزال هامشها في طور النضج
+  const exitWeights = safe(P.dcf.exitMultipleWeight, 0.5);
+  const lastRevenue = revenue;
+  const lastEbitda = lastRevenue * targetMargin;
+  const exitMultiple = safe(M.exitMultiples?.[input.sector], P.defaults.exitMultiple);
+  const exitBased = lastEbitda > 0 ? lastEbitda * exitMultiple : lastRevenue * safe(M.sectors[input.sector]?.evRevenue?.mid, 2);
+  const terminal = clamp(exitWeights, 0, 1) > 0 ? gordon * (1 - clamp(exitWeights, 0, 1)) + exitBased * clamp(exitWeights, 0, 1) : gordon;
   const ev = pv + terminal / Math.pow(1 + wacc, years);
 
   return {
@@ -167,8 +189,10 @@ function dcf(input: ValuationInput): MethodResult {
       `WACC ${(wacc * 100).toFixed(1)}% (خالي المخاطر + بيتا + علاوة دولة + مخاطر مرحلة/حجم)`,
       `نمو التوقعات ${(baseGrowth * 100).toFixed(1)}% متلاشيًا إلى ${(g * 100).toFixed(1)}%`,
       `هامش EBITDA من ${(currentMargin * 100).toFixed(1)}% إلى ${(targetMargin * 100).toFixed(1)}%`,
+      `ضريبة/زكاة ${(tax * 100).toFixed(1)}% · capex ${(capexPct * 100).toFixed(1)}% من الإيراد · رأس مال عامل ${(nwcPct * 100).toFixed(0)}%`,
       ...(currentMarginRaw < 0 ? ['الهامش الحالي سالب: افتُرض الوصول إلى التعادل التشغيلي في سنة الأساس'] : []),
       `القيمة النهائية تمثل ${ev > 0 ? ((terminal / Math.pow(1 + wacc, years) / ev) * 100).toFixed(0) : 0}% من القيمة`,
+      `القيمة النهائية = ${((1 - clamp(exitWeights, 0, 1)) * 100).toFixed(0)}% نمو دائم + ${(clamp(exitWeights, 0, 1) * 100).toFixed(0)}% مضاعف خروج ${exitMultiple.toFixed(1)}× على EBITDA`,
     ],
   };
 }
@@ -188,10 +212,10 @@ function multiples(input: ValuationInput): MethodResult {
     notes.push(`EV/EBITDA ${m.toFixed(1)}× على EBITDA ${Math.round(input.ebitda).toLocaleString('ar-SA')} ر.س`);
   }
   if (input.revenue >= minRev) {
-    const m = safe(s?.evRevenue?.mid, 2) * safe(s?.revenueGrowthAdj, 1);
+    const m = safe(s?.evRevenue?.mid, 2) * safe(s?.revenueGrowthAdj, 1) * clamp(safe(input.revenueQuality, 1), 0.6, 1.3);
     value += input.revenue * m * P.multiples.revenueWeightWhenPositive;
     weightSum += P.multiples.revenueWeightWhenPositive;
-    notes.push(`EV/Revenue ${m.toFixed(1)}× على إيراد ${Math.round(input.revenue).toLocaleString('ar-SA')} ر.س (معامل القطاع ${safe(s?.revenueGrowthAdj, 1).toFixed(2)})`);
+    notes.push(`EV/Revenue ${m.toFixed(1)}× على إيراد ${Math.round(input.revenue).toLocaleString('ar-SA')} ر.س (معامل القطاع ${safe(s?.revenueGrowthAdj, 1).toFixed(2)}، جودة الإيراد ${safe(input.revenueQuality, 1).toFixed(2)})`);
   }
   if (!weightSum) {
     return { key: 'multiples', label: P.methodLabels.multiples, value: null, weight: 0, applied: false, notes: ['لا إيراد كافٍ ولا EBITDA موجب لتطبيق المضاعفات'] };
@@ -271,6 +295,16 @@ export function runValuation(input: ValuationInput, opts?: { completeness?: numb
   if (!hasRevenue) notes.push('لا إيراد تاريخي: استُبعدت DCF وVC والمضاعفات، واعتمد التقييم على Scorecard/Berkus/RFS.');
   if (weightSum === 0) notes.push('تعذر ترجيح الأساليب — راجع المدخلات.');
   if (completeness < 0.7) notes.push('نسبة إكمال الأجوبة أقل من 70%، فاتسع نطاق التقييم.');
+  if (input.taxRate !== undefined) notes.push(`معدل الضريبة/الزكاة المطبق ${(input.taxRate * 100).toFixed(1)}% حسب النظام المختار`);
+  if (input.expectedPreMoney && input.expectedPreMoney > 0) {
+    const gap = (preMoney - input.expectedPreMoney) / input.expectedPreMoney;
+    notes.push(
+      `التقييم السابق قبل الجولة ${Math.round(input.expectedPreMoney).toLocaleString('ar-SA')} ر.س — تقديرنا الحالي ${Math.round(preMoney).toLocaleString('ar-SA')} ر.س (${gap >= 0 ? '+' : ''}${(gap * 100).toFixed(0)}%)`,
+    );
+  }
+  if (investorStakePct !== null && investorStakePct > 0.5) {
+    notes.push(`مبلغ الجولة يمنح المستثمر ${(investorStakePct * 100).toFixed(0)}% — نسبة مرتفعة لبذرة، وتحتاج جذبًا أقوى أو مبلغًا أقل`);
+  }
 
   return {
     currency: input.stake === 'control' ? 'SAR' : 'SAR',

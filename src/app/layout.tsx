@@ -2,8 +2,11 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'منصة التصنيف الائتماني الشامل',
-  description: 'تقييم الشركات طالبة التمويل أو الاستثمار: تحليل مالي، تقييم نوعي، مستندات، بوابات، ولوحة قرار تشرح السبب',
+  title: {
+    default: 'فِنومي | تقييم الشركات والتصنيف الائتماني',
+    template: '%s',
+  },
+  description: 'منصة سعودية لتقييم الشركات الخاصة وتصنيفها الائتماني: أداة تقييم مالي بستة أساليب عالمية ومعطيات خليجية، ولوحة قرار تشرح السبب.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

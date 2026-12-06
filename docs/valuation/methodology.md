@@ -68,6 +68,27 @@
 
 هذا الفصل مقصود: صاحب الشركة يجيب بلغة أعماله، والمحرك يستقبل أرقامًا موحّدة قابلة للاختبار.
 
+### 4.2.1 تغطية الأسئلة: أي سؤال يحرّك الرقم؟
+
+كل سؤال في البنك إما يغذي رقمًا أو يغذي تقريرًا؛ ولا يوجد سؤال محايد. التغطية الحالية:
+
+| ما يغذيه السؤال | أمثلة |
+|---|---|
+| الضريبة/الزكاة في DCF | `tax_regime` |
+| CAPEX ورأس المال العامل في DCF | `capex_ttm`، `working_capital`، `opex_ttm` (للمقارنة) |
+| جودة الإيراد في المضاعفات وVC | `recurring_revenue_share`، `churn`، `contract_length_months`، `acv`، `revenue_model` |
+| درجات الفريق | `founders_count`، `sector_experience_years`، `prior_startup`، `role_coverage`، `employees_count`، `advisors_count`، `turnover_rate`، `founder_dependency`، `founder_equity` |
+| درجة السوق | `tam`، `sam`، `som`، `market_growth`، `market_share`، `sales_cycle_months`، `competition_intensity`، `target_customers` |
+| درجة المنتج | `product_readiness`، `tech_ownership`، `ip_status`، `regulatory_licenses`، `scalability`، `replication_cost` |
+| درجة المنافسة | `direct_competitors`، `differentiation`، `network_effect`، `switching_cost`، `copy_time_months`، `entry_barriers`، `regulatory_advantage`، `competitive_position` |
+| درجة الجذب | `active_customers`، `customer_growth`، `cac`، `ltv`، `conversion_rate`، `social_proof` |
+| مخاطر RFS الاثنا عشر | `regulatory_risk`، `technology_risk`، `execution_risk`، `market_risk`، `competition_risk`، `concentration_risk`، `key_person_risk`، `funding_liquidity_risk`، `geopolitical_risk`، `currency_risk`، `governance_readiness`، `legal_disputes`، `top3_concentration`، `supplier_dependency`، `brand_strength` |
+| التخفيف وسعر السهم | `shares_outstanding`، `esop` |
+| مقارنة بالجولة السابقة | `pre_money_valuation`، `total_raised` |
+| سيولة وحجم | `cash_balance`، `total_debt`، `runway_months`، `raise_amount` |
+
+الأسئلة السياقية (`city`، `legal_form`، `founded_year`، `description`، `roadmap`، `use_of_funds`، `investor_type`، `tam_basis`، `next_round`) لا تدخل الحساب رقميًا، لكنها تظهر في التقرير وفي فحص المعقولية: مثلًا `founded_year` يعطي عمر الشركة الذي يفسر مرحلة النمو، و`use_of_funds` يفحص اتساق الجولة مع خطة الإنفاق.
+
 ### 4.3 خرائط المرحلة والقطاع
 
 بنك الأسئلة يعرض 7 مراحل، والمحرك يعمل بخمس حزم أوزان. الخريطة في `derive.ts`:
@@ -204,26 +225,26 @@ V_rfs = max(0, B_stage × (1 + 0.06 × Σ k_i))
 
 **الفكرة:** لا تُقيّم الشركة اليوم، بل تُقيّمها من الخروج: ما قيمتها عند البيع، وما العائد الذي يطلبه المستثمر، فيُستنتج سعر اليوم.
 
-**المدخلات:** `revenue_ttm`، `ebitda_ttm`، `revenue_cagr_5y`، `exit_horizon_years`، `exit_multiple`، `raise_amount`، والقطاع (لمضاعف الخروج).
+**المدخلات:** `revenue_ttm`، `ebitda_ttm`، `revenue_cagr_5y`، `ebitda_margin_expected`، `exit_horizon_years`، `exit_multiple`، `raise_amount`، `recurring_revenue_share`، `churn`، `contract_length_months`، والقطاع (لمضاعف الخروج).
 
 **الصيغة:**
 
 ```
 Metric_exit = EBITDA_ttm × (1 + g)^n        إن كان EBITDA موجبًا
             = Revenue_ttm × (1 + g)^n        وإلا
-Exit_value  = Metric_exit × Multiple
+Exit_value  = max(Metric_exit × Multiple، Revenue_exit × EV/Revenue × جودة الإيراد)
 Post_money  = Exit_value / (1 + r)^n
 Pre_money   = max(0, Post_money − Investment)
 Ownership   = Investment / Post_money
 ```
 
-حيث `n` أفق الخروج مقيدًا بين سنتين و8 سنوات، و`g` هو `revenue_cagr_5y`، و`Multiple` هو `exit_multiple` إن أُدخل، وإلا مضاعف القطاع الافتراضي (مثلًا 12× للتقنية و14× للتقنية المالية).
+حيث `n` أفق الخروج مقيدًا بين سنتين و8 سنوات، و`g` هو `revenue_cagr_5y`، و`Multiple` هو `exit_multiple` إن أُدخل، وإلا مضاعف القطاع الافتراضي (مثلًا 12× للتقنية و14× للتقنية المالية). ويُضاف بديل الإيراد للشركات الخاسرة تشغيليًا، ومعامل جودة الإيراد (0.6–1.3) من نسبة الإيراد المتكرر وchurn ومدة العقد ونموذج العمل.
 
 **معدلات العائد المطلوبة `r`:**
 
 | فكرة | تأسيسي | نمو مبكر | توسّع | ناضجة |
 |---|---|---|---|---|
-| 70% | 55% | 40% | 28% | 18% |
+| 60% | 42% | 35% | 26% | 18% |
 
 **الحدود:** الناتج شديد الحساسية لـ`r` وللمضاعف: خفض `r` إلى النصف يضاعف التقييم تقريبًا. وأي خطأ في افتراض الخروج يتضاعف أثره مع أفق زمني طويل. لذلك لا تُستخدم منفردة، ويجب أن تُعاير على شروط السوق المحلي الفعلية.
 
@@ -231,23 +252,25 @@ Ownership   = Investment / Post_money
 
 ### 5.5 التدفق النقدي المخصوم — DCF
 
-**الفكرة:** قيمة الشركة هي القيمة الحالية للتدفقات النقدية الحرة المتاحة للمنشأة (FCFF) خلال خمس سنوات، بالإضافة إلى القيمة النهائية.
+**الفكرة:** قيمة الشركة هي القيمة الحالية للتدفقات النقدية الحرة المتاحة للمنشأة (FCFF) خلال سبع سنوات، بالإضافة إلى القيمة النهائية.
 
-**المدخلات:** `revenue_ttm`، `revenue_cagr_5y`، `ebitda_ttm`، `ebitda_margin_expected`، `terminal_growth`، `total_debt`، `cash_balance`، الدولة (لمعدل الضريبة)، القطاع (لبيتا).
+**المدخلات:** `revenue_ttm`، `revenue_cagr_5y`، `ebitda_ttm`، `ebitda_margin_expected`، `terminal_growth`، `total_debt`، `cash_balance`، `capex_ttm`، `working_capital`، `tax_regime`، الدولة (معدل الضريبة الافتراضي)، القطاع (لبيتا ومضاعف الخروج).
 
-**بناء التوقع:** الإيراد ينمو بـ`revenue_cagr_5y` مع تباطؤ سنوي (×0.75 كل سنة)، والهامش يتحرك خطيًا من هامش EBITDA الحالي إلى الهامش المستهدف عند السنة الخامسة.
+**بناء التوقع:** الإيراد ينمو بـ`revenue_cagr_5y` مع تباطؤ سنوي (×0.75 كل سنة)، والهامش يتحرك خطيًا من هامش EBITDA الحالي إلى الهامش المستهدف في السنة الخامسة ثم يثبت.
 
 **الصيغة:**
 
 ```
 FCF_t  = EBITDA_t × (1 − t) − Capex_t − ΔNWC_t
-Capex_t = 4% × Revenue_t
-ΔNWC_t  = 10% × (Revenue_t − Revenue_{t−1})
-TV      = FCF_5 × (1 + g) / (WACC − g)
-EV      = Σ FCF_t / (1 + WACC)^t + TV / (1 + WACC)^5
+Capex_t = capex% × Revenue_t        (من capex_ttm إن وُجد، وإلا 4%)
+ΔNWC_t  = nwc% × (Revenue_t − Revenue_{t−1})   (من working_capital إن وُجد، وإلا 10%)
+TV_G    = FCF_7 × (1 + g) / (WACC − g)
+TV_M    = EBITDA_7 × مضاعف خروج القطاع
+TV      = 50% × TV_G + 50% × TV_M
+EV      = Σ FCF_t / (1 + WACC)^t + TV / (1 + WACC)^7
 ```
 
-`g` هو `terminal_growth` مقيّدًا بين 0 و`min(3%، WACC − 2%)`. و`t` هي ضريبة الدخل النظامية للدولة (20% للسعودية، 9% للإمارات، 10% لقطر، 15% للكويت، 0% للبحرين، 15% لعُمان).
+`g` هو `terminal_growth` مقيّدًا بين 0 و`min(3%، WACC − 2%)`. و`t` تُشتق من `tax_regime`: زكاة 2.5%، ضريبة دخل 20%، مختلط 20%، معفاة 0%، وإلا ضريبة الدولة النظامية (20% للسعودية، 9% للإمارات، 10% لقطر، 15% للكويت، 0% للبحرين، 15% لعُمان). والمزج بين النمو الدائم ومضاعف الخروج مقصود: شركة النمو لم يبلغ هامشها الناضج بعد، فالتقييم بالنمو الدائم وحده يبخسها.
 
 **WACC:**
 

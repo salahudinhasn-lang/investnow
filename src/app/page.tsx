@@ -17,7 +17,7 @@ const METHODS = [
 ];
 
 const STEPS = [
-  { n: '01', t: 'أجب عن الأسئلة', d: 'حوالي 90 سؤالًا موزعة على تسعة محاور: الشركة، المنتج، السوق، الفريق، الجذب، المنافسة، المالية، التمويل، المخاطر.' },
+  { n: '01', t: 'أجب عن الأسئلة', d: 'حوالي 95 سؤالًا موزعة على تسعة محاور: الشركة، المنتج، السوق، الفريق، الجذب، المنافسة، المالية، التمويل، المخاطر.' },
   { n: '02', t: 'شاهد التقييم لحظيًا', d: 'كل إجابة تُحدّث القيمة فورًا: نطاق أدنى وأوسط وأعلى مع تفصيل مساهمة كل أسلوب.' },
   { n: '03', t: 'احفظ وشارك', d: 'احفظ التقييم في حسابك، شارك رابطه مع مستثمر أو مصرف، وعُد إليه لاحقًا.' },
   { n: '04', t: 'انتقل للتصنيف الائتماني', d: 'إن كان هدفك تمويلًا، أكمل بطلب تصنيف ائتماني كامل بالمستندات والبوابات ولوحة القرار.' },
@@ -82,7 +82,7 @@ export default function LandingPage() {
               ثم تعرض نطاقًا واضحًا ونسبة المستثمر وسعر السهم.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/valuation" className="btn bg-white text-brand-800 hover:bg-brand-50 !px-6 !py-3 !text-base">
+              <Link href="/valuation" className="btn !bg-white !text-brand-800 hover:!bg-brand-50 !px-6 !py-3 !text-base">
                 ابدأ التقييم مجانًا
               </Link>
               <Link href="/login" className="btn border border-white/30 text-white hover:bg-white/10 !px-6 !py-3 !text-base">
@@ -92,8 +92,8 @@ export default function LandingPage() {
             <div className="mt-8 grid grid-cols-3 gap-4 max-w-md text-center">
               {[
                 ['6', 'أساليب تقييم'],
-                ['90+', 'سؤالًا محاسبيًا'],
-                ['14', 'قطاعًا خليجيًا'],
+                ['95', 'سؤالًا في 9 محاور'],
+                ['16', 'قطاعًا خليجيًا'],
               ].map(([v, l]) => (
                 <div key={l} className="bg-white/5 border border-white/10 rounded-xl py-3">
                   <div className="text-2xl font-extrabold text-white num">{v}</div>
@@ -262,11 +262,11 @@ export default function LandingPage() {
       <section className="max-w-7xl mx-auto px-4 py-16">
         <div className="rounded-2xl bg-gradient-to-l from-brand-800 to-brand-600 text-white p-8 md:p-12 flex flex-col md:flex-row items-center gap-6 justify-between">
           <div>
-            <h2 className="text-2xl md:text-3xl font-extrabold">قيمة شركتك تبدأ بجواب صادق على 90 سؤالًا</h2>
+            <h2 className="text-2xl md:text-3xl font-extrabold">قيمة شركتك تبدأ بجواب صادق على 95 سؤالًا</h2>
             <p className="mt-2 text-brand-100">لا تسجيل، لا بطاقة، ولا رسوم — النتيجة تظهر أثناء الإجابة.</p>
           </div>
           <div className="flex gap-3">
-            <Link href="/valuation" className="btn bg-white text-brand-800 hover:bg-brand-50 !px-6 !py-3">ابدأ الآن</Link>
+            <Link href="/valuation" className="btn !bg-white !text-brand-800 hover:!bg-brand-50 !px-6 !py-3">ابدأ الآن</Link>
             <Link href="/login" className="btn border border-white/40 text-white hover:bg-white/10 !px-6 !py-3">دخول المنصة</Link>
           </div>
         </div>

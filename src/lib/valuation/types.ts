@@ -26,6 +26,18 @@ export interface ValuationInput {
   exitMultiple?: number;
   sharesOutstanding?: number;
   stake: 'minority' | 'control';
+  /** معدل الضريبة/الزكاة الفعلي المشتق من النظام الضريبي */
+  taxRate?: number;
+  /** معامل جودة الإيراد (0.6–1.3) من الاشتراكي وchurn ومدة العقد */
+  revenueQuality?: number;
+  /** capex كنسبة من الإيراد من القوائم الفعلية */
+  capexPct?: number;
+  /** رأس المال العامل كنسبة من الإيراد */
+  nwcPct?: number;
+  /** تقييم ما قبل الجولة الذي يتوقعه صاحب الشركة (للمقارنة) */
+  expectedPreMoney?: number;
+  /** عمر الشركة بالسنوات */
+  companyAge?: number;
   /** درجات 1–5 لعوامل بطاقة الأداء */
   scores: Record<string, number>;
   /** عوامل Berkus بين 0 و1 */

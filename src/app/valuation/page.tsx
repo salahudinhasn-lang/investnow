@@ -89,7 +89,7 @@ export default function ValuationWizard() {
             {session ? (
               <Link href="/applications" className="btn-ghost !py-1">مساحة العمل</Link>
             ) : (
-              <Link href="/login" className="btn-ghost !py-1">دخول</Link>
+              <Link href="/login?next=/valuation" className="btn-ghost !py-1">دخول</Link>
             )}
           </div>
         </div>
@@ -356,7 +356,7 @@ function ResultPanel({
         {session ? (
           <button className="btn-primary" onClick={onSave} disabled={saving}>{saving ? 'جارٍ الحفظ…' : 'احفظ التقييم'}</button>
         ) : (
-          <Link href="/login" className="btn-primary">سجّل الدخول للحفظ</Link>
+          <Link href="/login?next=/valuation" className="btn-primary">سجّل الدخول للحفظ</Link>
         )}
         <Link href="/valuation/methodology" className="btn-ghost">كيف حُسب؟</Link>
         <span className="text-[11px] text-slate-400">أجوبة محفوظة: {Object.values(answers).filter(isAnswered).length}</span>
