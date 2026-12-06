@@ -1,0 +1,1900 @@
+{
+  "version": 1,
+  "asOf": "2026-12",
+  "sections": [
+    {
+      "id": "company",
+      "title": "بيانات الشركة",
+      "description": "التعريف القانوني والتشغيلي للشركة، والأساس الذي تُبنى عليه كل التعديلات القطرية والقطاعية.",
+      "questions": [
+        {
+          "id": "company_name",
+          "label": "اسم الشركة",
+          "type": "text",
+          "required": true,
+          "help": "الاسم التجاري كما في السجل التجاري، وأضف بين قوسين الاسم اللاتيني إن وُجد.",
+          "mapsTo": [],
+          "field": "companyName"
+        },
+        {
+          "id": "country",
+          "label": "دولة المقر الرئيسي",
+          "type": "select",
+          "required": true,
+          "default": "SA",
+          "options": [
+            {
+              "value": "SA",
+              "label": "المملكة العربية السعودية"
+            },
+            {
+              "value": "AE",
+              "label": "الإمارات العربية المتحدة"
+            },
+            {
+              "value": "QA",
+              "label": "قطر"
+            },
+            {
+              "value": "KW",
+              "label": "الكويت"
+            },
+            {
+              "value": "BH",
+              "label": "البحرين"
+            },
+            {
+              "value": "OM",
+              "label": "سلطنة عُمان"
+            }
+          ],
+          "help": "الدولة التي يقع فيها المركز الفعلي للإدارة، لا دولة التسجيل فقط.",
+          "mapsTo": [
+            "weights",
+            "dcf",
+            "multiples",
+            "scorecard",
+            "rfs"
+          ],
+          "field": "country"
+        },
+        {
+          "id": "city",
+          "label": "المدينة",
+          "type": "text",
+          "required": true,
+          "help": "المدينة التي يعمل منها الفريق الأساسي؛ اكتب «غير محدد» إن لم تستقر بعد.",
+          "mapsTo": []
+        },
+        {
+          "id": "sector",
+          "label": "القطاع",
+          "type": "select",
+          "required": true,
+          "default": "software",
+          "options": [
+            {
+              "value": "software",
+              "label": "البرمجيات والتقنية"
+            },
+            {
+              "value": "fintech",
+              "label": "الخدمات المالية والتقنية المالية"
+            },
+            {
+              "value": "business_services",
+              "label": "خدمات الأعمال والدعم الإداري"
+            },
+            {
+              "value": "retail",
+              "label": "تجارة التجزئة"
+            },
+            {
+              "value": "wholesale",
+              "label": "تجارة الجملة والتوزيع"
+            },
+            {
+              "value": "hospitality",
+              "label": "المطاعم والضيافة"
+            },
+            {
+              "value": "healthcare",
+              "label": "الرعاية الصحية"
+            },
+            {
+              "value": "education",
+              "label": "التعليم والتدريب"
+            },
+            {
+              "value": "real_estate",
+              "label": "العقار والتطوير"
+            },
+            {
+              "value": "logistics",
+              "label": "النقل والخدمات اللوجستية"
+            },
+            {
+              "value": "construction",
+              "label": "المقاولات والإنشاءات"
+            },
+            {
+              "value": "building_materials",
+              "label": "مواد ومستلزمات البناء"
+            },
+            {
+              "value": "food_manufacturing",
+              "label": "التصنيع الغذائي"
+            },
+            {
+              "value": "packaging",
+              "label": "البلاستيك والتغليف"
+            },
+            {
+              "value": "metals",
+              "label": "الصناعات المعدنية والحديد"
+            },
+            {
+              "value": "agriculture",
+              "label": "الزراعة والإنتاج الغذائي الأولي"
+            },
+            {
+              "value": "energy_services",
+              "label": "خدمات الطاقة والحقول"
+            },
+            {
+              "value": "other",
+              "label": "قطاع آخر"
+            }
+          ],
+          "help": "اختر أقرب قطاع يصف مصدر الإيراد الأساسي، لا النشاط الثانوي.",
+          "mapsTo": [
+            "multiples",
+            "weights",
+            "dcf"
+          ],
+          "field": "sector"
+        },
+        {
+          "id": "founded_year",
+          "label": "سنة التأسيس",
+          "type": "number",
+          "unit": "سنة ميلادية",
+          "min": 1900,
+          "max": 2026,
+          "required": true,
+          "help": "سنة إصدار السجل التجاري؛ إن لم تتذكر بدقة فأدخل السنة التقريبية.",
+          "mapsTo": [
+            "scorecard",
+            "weights"
+          ]
+        },
+        {
+          "id": "stage",
+          "label": "مرحلة الشركة",
+          "type": "select",
+          "required": true,
+          "default": "seed",
+          "options": [
+            {
+              "value": "idea",
+              "label": "فكرة قبل التأسيس"
+            },
+            {
+              "value": "pre_seed",
+              "label": "ما قبل التأسيسي (Pre-Seed)"
+            },
+            {
+              "value": "seed",
+              "label": "جولة تأسيسية (Seed)"
+            },
+            {
+              "value": "series_a",
+              "label": "الجولة الأولى (Series A)"
+            },
+            {
+              "value": "series_b",
+              "label": "الجولة الثانية (Series B)"
+            },
+            {
+              "value": "growth",
+              "label": "توسّع ونمو"
+            },
+            {
+              "value": "mature",
+              "label": "ناضجة أو قبل الطرح"
+            }
+          ],
+          "help": "اختر المرحلة بحسب آخر جولة مكتملة، لا بحسب الجولة التي تسعى إليها.",
+          "mapsTo": [
+            "weights",
+            "scorecard",
+            "berkus",
+            "rfs",
+            "vc",
+            "dcf",
+            "multiples"
+          ],
+          "field": "stage"
+        },
+        {
+          "id": "legal_form",
+          "label": "الشكل القانوني",
+          "type": "select",
+          "required": true,
+          "default": "llc",
+          "options": [
+            {
+              "value": "llc",
+              "label": "شركة ذات مسؤولية محدودة"
+            },
+            {
+              "value": "closed_jsc",
+              "label": "شركة مساهمة مقفلة"
+            },
+            {
+              "value": "listed_jsc",
+              "label": "شركة مساهمة مدرجة"
+            },
+            {
+              "value": "sole_establishment",
+              "label": "مؤسسة فردية"
+            },
+            {
+              "value": "one_person",
+              "label": "شركة شخص واحد"
+            },
+            {
+              "value": "foreign_branch",
+              "label": "فرع شركة أجنبية"
+            },
+            {
+              "value": "other",
+              "label": "شكل آخر"
+            }
+          ],
+          "help": "الشكل النظامي المسجل؛ يؤثر في الزكاة والضريبة وقابلية نقل الملكية.",
+          "mapsTo": [
+            "dcf",
+            "rfs"
+          ]
+        },
+        {
+          "id": "currency",
+          "label": "عملة الشركة الأساسية",
+          "type": "select",
+          "required": true,
+          "default": "SAR",
+          "options": [
+            {
+              "value": "SAR",
+              "label": "ريال سعودي (ر.س)"
+            },
+            {
+              "value": "AED",
+              "label": "درهم إماراتي (د.إ)"
+            },
+            {
+              "value": "QAR",
+              "label": "ريال قطري (ر.ق)"
+            },
+            {
+              "value": "KWD",
+              "label": "دينار كويتي (د.ك)"
+            },
+            {
+              "value": "BHD",
+              "label": "دينار بحريني (د.ب)"
+            },
+            {
+              "value": "OMR",
+              "label": "ريال عُماني (ر.ع)"
+            },
+            {
+              "value": "USD",
+              "label": "دولار أمريكي ($)"
+            }
+          ],
+          "help": "عملة التقارير. جميع أسئلة المبالغ في هذا البنك معرّفة بالريال السعودي؛ إن كانت عملتك مختلفة فأدخل ما يعادلها بالريال.",
+          "mapsTo": [
+            "dcf",
+            "multiples",
+            "vc",
+            "rfs"
+          ]
+        },
+        {
+          "id": "tax_regime",
+          "label": "النظام الضريبي المطبق",
+          "type": "select",
+          "required": true,
+          "default": "zakat",
+          "options": [
+            {
+              "value": "zakat",
+              "label": "زكاة 2.5%"
+            },
+            {
+              "value": "income_tax_20",
+              "label": "ضريبة دخل 20%"
+            },
+            {
+              "value": "mixed",
+              "label": "مختلط (زكاة + ضريبة)"
+            },
+            {
+              "value": "exempt",
+              "label": "معفاة أو في منطقة حرة"
+            },
+            {
+              "value": "unknown",
+              "label": "لا أعرف"
+            }
+          ],
+          "help": "الزكاة 2.5% للشركات المملوكة سعوديًا أو خليجيًا، وضريبة 20% على حصة الملكية الأجنبية؛ اختر «مختلط» إن وُجد شريك أجنبي.",
+          "mapsTo": [
+            "dcf",
+            "multiples"
+          ]
+        },
+        {
+          "id": "description",
+          "label": "وصف مختصر للنشاط",
+          "type": "text",
+          "required": false,
+          "help": "سطران عن المنتج والعميل المستهدف؛ يستخدمه المحلل لضبط مضاعفات القطاع.",
+          "mapsTo": [
+            "scorecard",
+            "multiples"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "product",
+      "title": "المنتج والتقنية",
+      "description": "ما تبيعه الشركة، ومدى جاهزية المنتج، وقوة الحماية التقنية والتنظيمية.",
+      "questions": [
+        {
+          "id": "revenue_model",
+          "label": "نموذج الإيراد الأساسي",
+          "type": "select",
+          "required": true,
+          "default": "subscription",
+          "options": [
+            {
+              "value": "subscription",
+              "label": "اشتراك دوري"
+            },
+            {
+              "value": "transaction",
+              "label": "عمولة على معاملة"
+            },
+            {
+              "value": "license",
+              "label": "ترخيص استخدام"
+            },
+            {
+              "value": "direct_sale",
+              "label": "بيع مباشر للمنتج"
+            },
+            {
+              "value": "services",
+              "label": "خدمات واستشارات"
+            },
+            {
+              "value": "advertising",
+              "label": "إعلانات"
+            },
+            {
+              "value": "marketplace",
+              "label": "سوق وسيط"
+            },
+            {
+              "value": "mixed",
+              "label": "مختلط"
+            }
+          ],
+          "help": "اختر المصدر الذي يشكل أكبر نسبة من الإيراد، وليس المصدر الذي تطمح إليه.",
+          "mapsTo": [
+            "multiples",
+            "dcf",
+            "scorecard"
+          ]
+        },
+        {
+          "id": "recurring_revenue_share",
+          "label": "نسبة الإيراد المتكرر",
+          "type": "percent",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "required": true,
+          "help": "نسبة الإيراد المتعاقد عليه دوريًا من آخر 12 شهرًا؛ اترك 0 إن لم يوجد إيراد أو كان كله لمرة واحدة.",
+          "mapsTo": [
+            "multiples",
+            "dcf"
+          ]
+        },
+        {
+          "id": "product_readiness",
+          "label": "جاهزية المنتج",
+          "type": "select",
+          "required": true,
+          "default": "mvp",
+          "options": [
+            {
+              "value": "idea",
+              "label": "فكرة مكتوبة"
+            },
+            {
+              "value": "prototype",
+              "label": "نموذج أولي"
+            },
+            {
+              "value": "mvp",
+              "label": "منتج أولي مستخدم"
+            },
+            {
+              "value": "production",
+              "label": "منتج في الإنتاج ومعه إيراد"
+            },
+            {
+              "value": "scale",
+              "label": "منتج في مرحلة توسع"
+            }
+          ],
+          "help": "اختر أعلى مرحلة تحققت فعليًا، لا المرحلة القريبة.",
+          "mapsTo": [
+            "berkus",
+            "scorecard",
+            "vc",
+            "weights"
+          ]
+        },
+        {
+          "id": "tech_ownership",
+          "label": "ملكية التقنية",
+          "type": "select",
+          "required": true,
+          "default": "owned",
+          "options": [
+            {
+              "value": "owned",
+              "label": "تطوير داخلي وملكية كاملة"
+            },
+            {
+              "value": "licensed",
+              "label": "ترخيص حصري"
+            },
+            {
+              "value": "open_source",
+              "label": "مبني على مفتوح المصدر"
+            },
+            {
+              "value": "outsourced",
+              "label": "تطوير خارجي بعقد"
+            },
+            {
+              "value": "none",
+              "label": "لا تقنية مميزة"
+            }
+          ],
+          "help": "من يملك الكود والحق في استخدامه وتعديله دون قيود؟",
+          "mapsTo": [
+            "berkus",
+            "scorecard",
+            "rfs"
+          ]
+        },
+        {
+          "id": "ip_status",
+          "label": "الملكية الفكرية المسجلة",
+          "type": "select",
+          "required": true,
+          "default": "none",
+          "options": [
+            {
+              "value": "granted",
+              "label": "براءات مسجلة"
+            },
+            {
+              "value": "pending",
+              "label": "براءة قيد التسجيل"
+            },
+            {
+              "value": "trademark",
+              "label": "علامة تجارية مسجلة فقط"
+            },
+            {
+              "value": "trade_secret",
+              "label": "أسرار تجارية ومعرفة فنية"
+            },
+            {
+              "value": "none",
+              "label": "لا شيء مسجل"
+            }
+          ],
+          "help": "اختر أعلى حماية مسجلة رسميًا؛ «قيد التسجيل» لا تُحسب كبراءة ممنوحة.",
+          "mapsTo": [
+            "berkus",
+            "scorecard",
+            "rfs",
+            "multiples"
+          ]
+        },
+        {
+          "id": "regulatory_licenses",
+          "label": "التراخيص التنظيمية",
+          "type": "multiselect",
+          "required": true,
+          "default": [
+            "none"
+          ],
+          "options": [
+            {
+              "value": "cma",
+              "label": "سوق المال (CMA أو ما يعادلها)"
+            },
+            {
+              "value": "sama",
+              "label": "مدفوعات وخدمات مالية (ساما أو المصرف المركزي)"
+            },
+            {
+              "value": "cst",
+              "label": "الاتصالات والفضاء والتقنية"
+            },
+            {
+              "value": "health",
+              "label": "الصحة والغذاء والدواء"
+            },
+            {
+              "value": "education",
+              "label": "التعليم والتدريب"
+            },
+            {
+              "value": "real_estate",
+              "label": "العقار والتطوير"
+            },
+            {
+              "value": "mci",
+              "label": "وزارة التجارة (سجل تجاري)"
+            },
+            {
+              "value": "none",
+              "label": "لا ينطبق أو لا تراخيص خاصة"
+            }
+          ],
+          "help": "اختر كل ترخيص حاصل فعليًا؛ إن كان الترخيص قيد الإصدار فاذكره في وصف المخاطر التنظيمية.",
+          "mapsTo": [
+            "rfs",
+            "scorecard",
+            "multiples"
+          ]
+        },
+        {
+          "id": "scalability",
+          "label": "قابلية التوسع",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = كل عميل جديد يتطلب جهدًا بشريًا مماثلًا، 5 = مضاعفة الإيراد لا تتطلب مضاعفة التكلفة.",
+          "mapsTo": [
+            "scorecard",
+            "berkus",
+            "dcf",
+            "multiples"
+          ]
+        },
+        {
+          "id": "replication_cost",
+          "label": "تكلفة إعادة بناء المنتج",
+          "type": "currency",
+          "unit": "ر.س",
+          "min": 0,
+          "required": true,
+          "help": "كم يكلف فريق مماثل بناء المنتج من الصفر؟ تقدير تقريبي مقبول، واترك 0 إن لم تعرف.",
+          "mapsTo": [
+            "berkus",
+            "rfs",
+            "multiples"
+          ]
+        },
+        {
+          "id": "supplier_dependency",
+          "label": "الاعتماد على الموردين",
+          "type": "percent",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "required": true,
+          "help": "نسبة التكلفة القادمة من مورد واحد أو موردين اثنين؛ اترك 0 إن كان الشراء موزعًا.",
+          "mapsTo": [
+            "rfs",
+            "dcf"
+          ]
+        },
+        {
+          "id": "roadmap",
+          "label": "خارطة طريق موثقة",
+          "type": "boolean",
+          "required": true,
+          "help": "هل لديك خارطة طريق منتج مكتوبة للأشهر الـ12 القادمة؟ «لا» إجابة مقبولة ولا تُخصم منك مرتين.",
+          "mapsTo": [
+            "scorecard",
+            "berkus",
+            "rfs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "title": "السوق",
+      "description": "حجم الفرصة، وسرعة نموها، وقدرة الشركة على الوصول إلى عملائها داخل السوق.",
+      "questions": [
+        {
+          "id": "tam",
+          "label": "إجمالي السوق المتاح (TAM)",
+          "type": "currency",
+          "unit": "ر.س",
+          "min": 0,
+          "required": true,
+          "help": "عدد العملاء المحتملين × متوسط إنفاقهم السنوي. تقدير من أعلى مقبول؛ اترك 0 إن لم تعرف.",
+          "mapsTo": [
+            "scorecard",
+            "vc",
+            "dcf",
+            "multiples"
+          ]
+        },
+        {
+          "id": "sam",
+          "label": "السوق القابل للخدمة (SAM)",
+          "type": "currency",
+          "unit": "ر.س",
+          "min": 0,
+          "required": true,
+          "help": "الجزء من TAM الذي يخدمه منتجك فعليًا بقيود الجغرافيا والترخيص والسعر؛ اترك 0 إن لم تحسبه.",
+          "mapsTo": [
+            "scorecard",
+            "vc",
+            "dcf"
+          ]
+        },
+        {
+          "id": "som",
+          "label": "السوق القابل للاستحواذ (SOM)",
+          "type": "currency",
+          "unit": "ر.س",
+          "min": 0,
+          "required": true,
+          "help": "الحصة التي تستطيع الوصول إليها خلال 3 سنوات بموارِدك الحالية؛ كن متحفظًا.",
+          "mapsTo": [
+            "vc",
+            "dcf",
+            "scorecard"
+          ]
+        },
+        {
+          "id": "market_growth",
+          "label": "نمو السوق السنوي",
+          "type": "percent",
+          "unit": "%",
+          "min": -50,
+          "max": 200,
+          "required": true,
+          "help": "معدل نمو السوق المتوقع سنويًا؛ إن لم تجد رقمًا موثوقًا فاستخدم نمو الناتج المحلي وأضف هامشًا.",
+          "mapsTo": [
+            "dcf",
+            "multiples",
+            "vc"
+          ]
+        },
+        {
+          "id": "target_customers",
+          "label": "عدد العملاء المستهدفين",
+          "type": "number",
+          "unit": "عميل",
+          "min": 0,
+          "required": true,
+          "help": "عدد العملاء المؤهلين داخل SAM؛ اترك 0 إن لم تعرف.",
+          "mapsTo": [
+            "vc",
+            "dcf"
+          ]
+        },
+        {
+          "id": "sales_cycle_months",
+          "label": "دورة البيع",
+          "type": "number",
+          "unit": "شهر",
+          "min": 0,
+          "max": 60,
+          "required": true,
+          "help": "من أول تواصل إلى أول فاتورة مدفوعة؛ للمؤسسات 6–12 شهرًا أمر طبيعي.",
+          "mapsTo": [
+            "rfs",
+            "dcf",
+            "vc"
+          ]
+        },
+        {
+          "id": "market_share",
+          "label": "الحصة السوقية الحالية",
+          "type": "percent",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "required": true,
+          "help": "إيرادك ÷ TAM؛ اترك 0 إن لم تحسبها، ولا تستخدم SAM في المقام.",
+          "mapsTo": [
+            "multiples",
+            "scorecard"
+          ]
+        },
+        {
+          "id": "competition_intensity",
+          "label": "حِدة المنافسة",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = منافسة خفيفة، 5 = سوق مزدحم بمنافسين ممولين ويضغطون على السعر.",
+          "mapsTo": [
+            "scorecard",
+            "rfs",
+            "multiples"
+          ]
+        },
+        {
+          "id": "entry_barriers",
+          "label": "حواجز الدخول",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = يمكن لأي أحد تقليدك، 5 = حواجز عالية (ترخيص، تقنية، شبكة، عقود طويلة).",
+          "mapsTo": [
+            "berkus",
+            "scorecard",
+            "rfs"
+          ]
+        },
+        {
+          "id": "tam_basis",
+          "label": "كيف حسبت TAM؟",
+          "type": "text",
+          "required": false,
+          "help": "مصدر واحد يكفي: تقرير جهة حكومية، دراسة قطاعية، أو تقدير من أسفل لأعلى.",
+          "mapsTo": [
+            "scorecard",
+            "multiples"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "title": "الفريق",
+      "description": "قدرة الفريق على التنفيذ، واكتمال الأدوار، ومخاطر الاعتماد على شخص واحد.",
+      "questions": [
+        {
+          "id": "founders_count",
+          "label": "عدد المؤسسين العاملين",
+          "type": "number",
+          "unit": "مؤسس",
+          "min": 0,
+          "max": 20,
+          "required": true,
+          "help": "المؤسسون بدوام كامل فقط؛ لا تحسب المستثمرين أو المستشارين.",
+          "mapsTo": [
+            "berkus",
+            "scorecard",
+            "rfs"
+          ]
+        },
+        {
+          "id": "sector_experience_years",
+          "label": "خبرة المؤسسين في القطاع",
+          "type": "number",
+          "unit": "سنة",
+          "min": 0,
+          "max": 50,
+          "required": true,
+          "help": "متوسط سنوات الخبرة العملية للمؤسسين في هذا القطاع تحديدًا؛ اترك 0 إن كانت الخبرة في قطاع آخر.",
+          "mapsTo": [
+            "scorecard",
+            "berkus",
+            "rfs"
+          ]
+        },
+        {
+          "id": "prior_startup",
+          "label": "خبرة ناشئة أو خروج سابق",
+          "type": "select",
+          "required": true,
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "لا توجد"
+            },
+            {
+              "value": "startup",
+              "label": "عمل سابق في شركة ناشئة"
+            },
+            {
+              "value": "exit",
+              "label": "خروج أو بيع شركة"
+            },
+            {
+              "value": "ipo",
+              "label": "طرح عام أو خروج كبير"
+            }
+          ],
+          "help": "اختر أعلى خبرة تحققت لأي مؤسس، لا للمؤسس التنفيذي فقط.",
+          "mapsTo": [
+            "scorecard",
+            "berkus",
+            "vc"
+          ]
+        },
+        {
+          "id": "role_coverage",
+          "label": "الأدوار المغطاة داخل المؤسسين",
+          "type": "multiselect",
+          "required": true,
+          "default": [
+            "tech",
+            "commercial"
+          ],
+          "options": [
+            {
+              "value": "tech",
+              "label": "تقني أو منتج"
+            },
+            {
+              "value": "commercial",
+              "label": "مبيعات وتسويق"
+            },
+            {
+              "value": "finance",
+              "label": "مالي"
+            },
+            {
+              "value": "operations",
+              "label": "عمليات"
+            },
+            {
+              "value": "legal",
+              "label": "قانوني وتنظيمي"
+            }
+          ],
+          "help": "اختر الأدوار التي يغطيها مؤسس عامل بدوام كامل؛ الدور غير المغطى يُعدّ فجوة.",
+          "mapsTo": [
+            "scorecard",
+            "berkus",
+            "rfs"
+          ]
+        },
+        {
+          "id": "employees_count",
+          "label": "عدد الموظفين",
+          "type": "number",
+          "unit": "موظف",
+          "min": 0,
+          "required": true,
+          "help": "بدوام كامل بما فيهم المؤسسون؛ احسب المتعاون بدوام جزئي بنصف موظف.",
+          "mapsTo": [
+            "scorecard",
+            "dcf",
+            "multiples"
+          ]
+        },
+        {
+          "id": "advisors_count",
+          "label": "عدد المستشارين الفاعلين",
+          "type": "number",
+          "unit": "مستشار",
+          "min": 0,
+          "max": 50,
+          "required": false,
+          "help": "من يعقد اجتماعًا شهريًا أو يفتح أبوابًا فعليًا؛ لا تحسب لجنة الأسماء. اترك 0 إن لم يوجد.",
+          "mapsTo": [
+            "berkus",
+            "scorecard"
+          ]
+        },
+        {
+          "id": "turnover_rate",
+          "label": "معدل دوران الموظفين",
+          "type": "percent",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "required": true,
+          "help": "من غادر خلال 12 شهرًا ÷ متوسط عدد الموظفين؛ اترك 0 إن لم تعرف.",
+          "mapsTo": [
+            "rfs"
+          ]
+        },
+        {
+          "id": "founder_dependency",
+          "label": "الاعتماد على مؤسس واحد",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = الشركة تعمل بدون أي مؤسس بعينه، 5 = القرارات والعلاقات كلها بيد شخص واحد.",
+          "mapsTo": [
+            "rfs",
+            "scorecard"
+          ]
+        },
+        {
+          "id": "founder_equity",
+          "label": "حصة أكبر مؤسس",
+          "type": "percent",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "required": true,
+          "help": "نسبته بعد الجولة الحالية وقبل خيارات الموظفين؛ إن لم تعرف أدخل 100.",
+          "mapsTo": [
+            "rfs",
+            "vc"
+          ]
+        },
+        {
+          "id": "esop",
+          "label": "خيارات أسهم الموظفين (ESOP)",
+          "type": "percent",
+          "unit": "%",
+          "min": 0,
+          "max": 30,
+          "required": false,
+          "help": "النسبة المحجوزة للموظفين من إجمالي الأسهم؛ اترك 0 إن لم توجد.",
+          "mapsTo": [
+            "vc",
+            "dcf"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "traction",
+      "title": "العملاء والجذب",
+      "description": "أدلة الطلب الفعلية: العملاء، والنمو، والاحتفاظ، وكفاءة الإنفاق على النمو.",
+      "questions": [
+        {
+          "id": "active_customers",
+          "label": "عدد العملاء النشطين",
+          "type": "number",
+          "unit": "عميل",
+          "min": 0,
+          "required": true,
+          "help": "عملاء دفعوا خلال آخر 30 يومًا؛ اترك 0 إن لم يبدأ الإيراد.",
+          "mapsTo": [
+            "multiples",
+            "vc",
+            "dcf",
+            "scorecard"
+          ]
+        },
+        {
+          "id": "customer_growth",
+          "label": "نمو العملاء الشهري",
+          "type": "percent",
+          "unit": "%",
+          "min": -100,
+          "max": 300,
+          "required": true,
+          "help": "متوسط النمو الشهري خلال آخر 6 أشهر، وليس النمو السنوي؛ اترك 0 إن لم تعرف.",
+          "mapsTo": [
+            "vc",
+            "multiples",
+            "dcf"
+          ]
+        },
+        {
+          "id": "churn",
+          "label": "معدل الفقدان الشهري (Churn)",
+          "type": "percent",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "required": true,
+          "help": "نسبة العملاء الذين توقفوا شهريًا؛ للعقود السنوية الملتزمة اكتب 0.",
+          "mapsTo": [
+            "dcf",
+            "multiples",
+            "vc"
+          ]
+        },
+        {
+          "id": "cac",
+          "label": "تكلفة اكتساب العميل (CAC)",
+          "type": "currency",
+          "unit": "ر.س",
+          "min": 0,
+          "required": false,
+          "help": "إجمالي التسويق والمبيعات ÷ عدد العملاء الجدد في الفترة نفسها؛ اترك 0 إن لم تحسبها.",
+          "mapsTo": [
+            "dcf",
+            "multiples",
+            "scorecard"
+          ]
+        },
+        {
+          "id": "ltv",
+          "label": "القيمة الدائمة للعميل (LTV)",
+          "type": "currency",
+          "unit": "ر.س",
+          "min": 0,
+          "required": false,
+          "help": "الإيراد الشهري لكل عميل ÷ معدل الفقدان الشهري؛ اترك 0 إن لم تحسبها، والمنصة تستنبطها إن توفرت المدخلات.",
+          "mapsTo": [
+            "dcf",
+            "multiples"
+          ]
+        },
+        {
+          "id": "acv",
+          "label": "متوسط قيمة العقد",
+          "type": "currency",
+          "unit": "ر.س",
+          "min": 0,
+          "required": true,
+          "help": "متوسط الإنفاق السنوي للعميل؛ اترك 0 إن لم يبدأ الإيراد.",
+          "mapsTo": [
+            "multiples",
+            "vc",
+            "dcf"
+          ]
+        },
+        {
+          "id": "top3_concentration",
+          "label": "تركّز أعلى 3 عملاء",
+          "type": "percent",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "required": true,
+          "help": "إيراد أكبر ثلاثة عملاء ÷ إجمالي الإيراد؛ اترك 0 إن لم يوجد إيراد.",
+          "mapsTo": [
+            "rfs",
+            "dcf",
+            "multiples"
+          ]
+        },
+        {
+          "id": "conversion_rate",
+          "label": "معدل تحويل العملاء المحتملين",
+          "type": "percent",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "required": true,
+          "help": "نسبة من يتحول إلى دافع من إجمالي العملاء المحتملين المؤهلين؛ تقدير مقبول.",
+          "mapsTo": [
+            "scorecard",
+            "dcf"
+          ]
+        },
+        {
+          "id": "social_proof",
+          "label": "أدلة رضا العملاء",
+          "type": "select",
+          "required": true,
+          "default": "none",
+          "options": [
+            {
+              "value": "contracts",
+              "label": "عقود وشهادات موثقة"
+            },
+            {
+              "value": "references",
+              "label": "إحالات من عملاء"
+            },
+            {
+              "value": "reviews",
+              "label": "تقييمات عامة"
+            },
+            {
+              "value": "none",
+              "label": "لا شيء"
+            }
+          ],
+          "help": "اختر أقوى دليل متاح؛ الشهادة القابلة للتحقق تتقدم على التقييم العام.",
+          "mapsTo": [
+            "scorecard",
+            "berkus"
+          ]
+        },
+        {
+          "id": "contract_length_months",
+          "label": "متوسط مدة العقد",
+          "type": "number",
+          "unit": "شهر",
+          "min": 0,
+          "max": 120,
+          "required": true,
+          "help": "المدة الالتزامية المتعاقد عليها؛ للبيع لمرة واحدة اكتب 1.",
+          "mapsTo": [
+            "dcf",
+            "multiples"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "competition",
+      "title": "المنافسة والتموضع",
+      "description": "أين تقف الشركة بين منافسيها، وما الذي يمنع عميلها من الانتقال إلى بديل.",
+      "questions": [
+        {
+          "id": "direct_competitors",
+          "label": "عدد المنافسين المباشرين",
+          "type": "number",
+          "unit": "منافس",
+          "min": 0,
+          "max": 200,
+          "required": true,
+          "help": "من يبيع حلًا مشابهًا لنفس العميل؛ لا تحسب البدائل غير المتخصصة.",
+          "mapsTo": [
+            "scorecard",
+            "rfs",
+            "multiples"
+          ]
+        },
+        {
+          "id": "differentiation",
+          "label": "تمايز المنتج",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = منتج مشابه تمامًا، 5 = تمايز يذكره العملاء تلقائيًا في المقابلات.",
+          "mapsTo": [
+            "scorecard",
+            "berkus",
+            "multiples"
+          ]
+        },
+        {
+          "id": "brand_strength",
+          "label": "قوة العلامة",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = لا يعرفك أحد خارج دائرتك، 5 = علامة معروفة في القطاع تجلب طلبًا داخليًا.",
+          "mapsTo": [
+            "scorecard",
+            "multiples"
+          ]
+        },
+        {
+          "id": "network_effect",
+          "label": "أثر الشبكة",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = لا أثر شبكة، 5 = كل مستخدم جديد يزيد قيمة المنتج للمستخدمين الحاليين.",
+          "mapsTo": [
+            "scorecard",
+            "dcf",
+            "multiples"
+          ]
+        },
+        {
+          "id": "switching_cost",
+          "label": "تكلفة التحويل",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = الانتقال سهل خلال يوم، 5 = الانتقال مكلف (تكامل، بيانات، تدريب، عقود).",
+          "mapsTo": [
+            "dcf",
+            "multiples",
+            "rfs"
+          ]
+        },
+        {
+          "id": "partnerships",
+          "label": "الشراكات القائمة",
+          "type": "multiselect",
+          "required": true,
+          "default": [
+            "none"
+          ],
+          "options": [
+            {
+              "value": "signed",
+              "label": "شراكات موقعة"
+            },
+            {
+              "value": "pilot",
+              "label": "تجارب مع جهات كبرى"
+            },
+            {
+              "value": "negotiation",
+              "label": "شراكات تحت التفاوض"
+            },
+            {
+              "value": "none",
+              "label": "لا شيء"
+            }
+          ],
+          "help": "اختر ما هو قائم بعقد أو تجربة فعلية؛ «تحت التفاوض» لا تُحسب كشراكة.",
+          "mapsTo": [
+            "berkus",
+            "scorecard",
+            "vc"
+          ]
+        },
+        {
+          "id": "regulatory_advantage",
+          "label": "ميزة تنظيمية",
+          "type": "boolean",
+          "required": true,
+          "help": "هل تملك ترخيصًا أو وضعًا تنظيميًا يصعب على منافس الحصول عليه؟ «لا» إجابة شائعة.",
+          "mapsTo": [
+            "berkus",
+            "rfs",
+            "multiples"
+          ]
+        },
+        {
+          "id": "competitive_position",
+          "label": "الموقع التنافسي",
+          "type": "select",
+          "required": true,
+          "default": "challenger",
+          "options": [
+            {
+              "value": "leader",
+              "label": "رائد السوق"
+            },
+            {
+              "value": "challenger",
+              "label": "منافس قوي"
+            },
+            {
+              "value": "niche",
+              "label": "لاعب متخصص"
+            },
+            {
+              "value": "entrant",
+              "label": "وافد جديد"
+            }
+          ],
+          "help": "قيّم موقعك بحسب حصة الإيراد الفعلية، لا بحسب حجم الفرصة.",
+          "mapsTo": [
+            "scorecard",
+            "multiples",
+            "vc"
+          ]
+        },
+        {
+          "id": "copy_time_months",
+          "label": "زمن تقليد المنتج",
+          "type": "number",
+          "unit": "شهر",
+          "min": 0,
+          "max": 60,
+          "required": true,
+          "help": "كم يحتاج منافس ممول لبناء بديل مقارب؟ تقدير تقريبي كافٍ.",
+          "mapsTo": [
+            "berkus",
+            "rfs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "financials",
+      "title": "المالية والتوقعات",
+      "description": "الأداء المالي التاريخي وافتراضات التوقع التي تبني عليها طرق الدخل والمضاعفات.",
+      "questions": [
+        {
+          "id": "revenue_ttm",
+          "label": "إيراد آخر 12 شهرًا",
+          "type": "currency",
+          "unit": "ر.س",
+          "min": 0,
+          "required": true,
+          "help": "إجمالي الإيراد من قائمة الدخل لآخر 12 شهرًا؛ اترك 0 إن لم يبدأ الإيراد.",
+          "mapsTo": [
+            "dcf",
+            "multiples",
+            "vc",
+            "scorecard"
+          ],
+          "field": "revenue"
+        },
+        {
+          "id": "revenue_growth_hist",
+          "label": "نمو الإيراد التاريخي",
+          "type": "percent",
+          "unit": "%",
+          "min": -100,
+          "max": 500,
+          "required": true,
+          "help": "نمو آخر 12 شهرًا مقارنة بالـ12 السابقة؛ اكتب 0 إن لم يكن هناك إيراد سابق.",
+          "mapsTo": [
+            "dcf",
+            "multiples",
+            "vc"
+          ],
+          "field": "revenueGrowth"
+        },
+        {
+          "id": "gross_margin",
+          "label": "الهامش الإجمالي",
+          "type": "percent",
+          "unit": "%",
+          "min": -100,
+          "max": 100,
+          "required": true,
+          "help": "(الإيراد − تكلفة تقديم الخدمة) ÷ الإيراد؛ اترك 0 إن لم تعرف، والبرمجيات عادة 60–80%.",
+          "mapsTo": [
+            "dcf",
+            "multiples"
+          ],
+          "field": "grossMargin"
+        },
+        {
+          "id": "opex_ttm",
+          "label": "مصاريف التشغيل",
+          "type": "currency",
+          "unit": "ر.س",
+          "min": 0,
+          "required": true,
+          "help": "رواتب + تسويق + إيجار + مصاريف إدارية، دون تكلفة تقديم الخدمة؛ اترك 0 إن لم تعرف.",
+          "mapsTo": [
+            "dcf"
+          ]
+        },
+        {
+          "id": "ebitda_ttm",
+          "label": "الأرباح قبل الفوائد والضرائب والإهلاك (EBITDA)",
+          "type": "currency",
+          "unit": "ر.س",
+          "required": true,
+          "help": "أدخل قيمة سالبة إن كانت خسارة؛ اترك 0 إن لم تُعدّ هذا الرقم بعد.",
+          "mapsTo": [
+            "dcf",
+            "multiples",
+            "vc"
+          ],
+          "field": "ebitda"
+        },
+        {
+          "id": "net_profit_ttm",
+          "label": "صافي الربح",
+          "type": "currency",
+          "unit": "ر.س",
+          "required": true,
+          "help": "الربح بعد الزكاة أو الضريبة؛ سالب إن كانت خسارة، و0 إن لم تعرف.",
+          "mapsTo": [
+            "dcf",
+            "multiples"
+          ],
+          "field": "netIncome"
+        },
+        {
+          "id": "cash_balance",
+          "label": "النقد المتاح",
+          "type": "currency",
+          "unit": "ر.س",
+          "min": 0,
+          "required": true,
+          "help": "أرصدة البنوك والنقد في نهاية آخر شهر؛ اترك 0 إن لم تعرف.",
+          "mapsTo": [
+            "dcf",
+            "vc"
+          ],
+          "field": "cash"
+        },
+        {
+          "id": "total_debt",
+          "label": "إجمالي الدين",
+          "type": "currency",
+          "unit": "ر.س",
+          "min": 0,
+          "required": true,
+          "help": "قروض بنكية + تمويلات + صكوك + دين قابل للتحويل؛ اترك 0 إن لم يوجد.",
+          "mapsTo": [
+            "dcf",
+            "multiples",
+            "vc"
+          ],
+          "field": "debt"
+        },
+        {
+          "id": "working_capital",
+          "label": "رأس المال العامل",
+          "type": "currency",
+          "unit": "ر.س",
+          "required": true,
+          "help": "الذمم المدينة + المخزون − الذمم الدائنة؛ القيمة السالبة مسموحة وطبيعية في الاشتراكات.",
+          "mapsTo": [
+            "dcf"
+          ]
+        },
+        {
+          "id": "capex_ttm",
+          "label": "النفقات الرأسمالية (CAPEX)",
+          "type": "currency",
+          "unit": "ر.س",
+          "min": 0,
+          "required": true,
+          "help": "مشتريات الأصول الثابتة والأعمال الرأسمالية خلال 12 شهرًا؛ اترك 0 إن لم توجد.",
+          "mapsTo": [
+            "dcf"
+          ]
+        },
+        {
+          "id": "revenue_cagr_5y",
+          "label": "نمو الإيراد المتوقع للسنوات الخمس",
+          "type": "percent",
+          "unit": "%",
+          "min": -50,
+          "max": 200,
+          "required": true,
+          "help": "معدل النمو السنوي المركب المتوقع للسنوات الخمس القادمة؛ إن لم تكن لديك خطة فاستخدم نمو السوق.",
+          "mapsTo": [
+            "dcf",
+            "vc",
+            "multiples"
+          ],
+          "field": "forecastGrowth"
+        },
+        {
+          "id": "ebitda_margin_expected",
+          "label": "هامش EBITDA المتوقع",
+          "type": "percent",
+          "unit": "%",
+          "min": -100,
+          "max": 80,
+          "required": true,
+          "help": "الهامش المتوقع عند نهاية السنة الخامسة؛ 15–25% شائع للبرمجيات الناضجة، و5–10% للخدمات.",
+          "mapsTo": [
+            "dcf",
+            "multiples",
+            "vc"
+          ],
+          "field": "forecastEbitdaMargin"
+        }
+      ]
+    },
+    {
+      "id": "funding",
+      "title": "الجولة والتمويل",
+      "description": "حجم الجولة وشروطها، وسقف الخروج المتوقع، وافتراضات القيمة النهائية.",
+      "questions": [
+        {
+          "id": "raise_amount",
+          "label": "المبلغ المطلوب",
+          "type": "currency",
+          "unit": "ر.س",
+          "min": 0,
+          "required": true,
+          "help": "المبلغ الذي تطلبه في هذه الجولة؛ اترك 0 إن لم تحدد بعد.",
+          "mapsTo": [
+            "vc",
+            "weights"
+          ],
+          "field": "investment"
+        },
+        {
+          "id": "pre_money_valuation",
+          "label": "التقييم السابق (Pre-money)",
+          "type": "currency",
+          "unit": "ر.س",
+          "min": 0,
+          "required": false,
+          "help": "التقييم المتفق عليه قبل ضخ الأموال؛ اترك 0 إن لم تتفق على رقم بعد.",
+          "mapsTo": [
+            "vc",
+            "weights"
+          ]
+        },
+        {
+          "id": "total_raised",
+          "label": "إجمالي ما جُمع سابقًا",
+          "type": "currency",
+          "unit": "ر.س",
+          "min": 0,
+          "required": true,
+          "help": "رأس المال المدفوع + الجولات + الدين القابل للتحويل منذ التأسيس؛ اترك 0 إن لم تجمع شيئًا.",
+          "mapsTo": [
+            "vc",
+            "weights"
+          ]
+        },
+        {
+          "id": "shares_outstanding",
+          "label": "عدد الأسهم القائمة",
+          "type": "number",
+          "unit": "سهم",
+          "min": 1,
+          "required": true,
+          "help": "إجمالي الأسهم بعد آخر إصدار؛ إن لم تعرف اكتب 10000 وسيُعامل كسجل نسبي.",
+          "mapsTo": [
+            "vc"
+          ],
+          "field": "sharesOutstanding"
+        },
+        {
+          "id": "use_of_funds",
+          "label": "استخدام الأموال",
+          "type": "multiselect",
+          "required": true,
+          "default": [
+            "product",
+            "sales"
+          ],
+          "options": [
+            {
+              "value": "hiring",
+              "label": "توظيف وفريق"
+            },
+            {
+              "value": "product",
+              "label": "تطوير المنتج"
+            },
+            {
+              "value": "sales",
+              "label": "تسويق ومبيعات"
+            },
+            {
+              "value": "capex",
+              "label": "أصول ونفقات رأسمالية"
+            },
+            {
+              "value": "working_capital",
+              "label": "رأس مال عامل"
+            },
+            {
+              "value": "debt",
+              "label": "سداد دين"
+            },
+            {
+              "value": "expansion",
+              "label": "توسع جغرافي"
+            }
+          ],
+          "help": "اختر البنود التي ستستهلك أكثر من 10% من الجولة؛ يمكن اختيار أكثر من بند.",
+          "mapsTo": [
+            "dcf",
+            "vc",
+            "rfs"
+          ]
+        },
+        {
+          "id": "runway_months",
+          "label": "أفق الاستنزاف النقدي (Runway)",
+          "type": "number",
+          "unit": "شهر",
+          "min": 0,
+          "max": 60,
+          "required": true,
+          "help": "عدد الأشهر التي يغطيها النقد الحالي بمعدل الحرق الحالي؛ اترك 0 إن لم تحسبه.",
+          "mapsTo": [
+            "rfs",
+            "dcf",
+            "vc"
+          ]
+        },
+        {
+          "id": "exit_horizon_years",
+          "label": "أفق الخروج",
+          "type": "number",
+          "unit": "سنة",
+          "min": 1,
+          "max": 12,
+          "required": true,
+          "help": "عدد السنوات حتى الخروج المتوقع (بيع أو طرح)؛ 5 سنوات افتراض شائع.",
+          "mapsTo": [
+            "vc"
+          ],
+          "field": "exitYears"
+        },
+        {
+          "id": "exit_multiple",
+          "label": "مضاعف الخروج المتوقع",
+          "type": "number",
+          "unit": "مرة",
+          "min": 0,
+          "max": 40,
+          "required": false,
+          "help": "مضاعف قيمة المنشأة إلى EBITDA عند الخروج، عادة 6–12×؛ اتركه فارغًا ليعتمد النموذج على مضاعف القطاع.",
+          "mapsTo": [
+            "vc",
+            "multiples"
+          ],
+          "field": "exitMultiple"
+        },
+        {
+          "id": "investor_type",
+          "label": "نوع المستثمر المستهدف",
+          "type": "multiselect",
+          "required": true,
+          "default": [
+            "angel",
+            "vc"
+          ],
+          "options": [
+            {
+              "value": "angel",
+              "label": "مستثمر ملاك"
+            },
+            {
+              "value": "vc",
+              "label": "صندوق مخاطر"
+            },
+            {
+              "value": "family_office",
+              "label": "مكتب عائلي"
+            },
+            {
+              "value": "corporate",
+              "label": "مستثمر استراتيجي"
+            },
+            {
+              "value": "debt",
+              "label": "جهة تمويل أو دين"
+            },
+            {
+              "value": "crowdfunding",
+              "label": "منصة جمع تمويل"
+            }
+          ],
+          "help": "اختر كل نوع تتحدث معه فعليًا؛ يؤثر في عائد المستثمر المطلوب ومدة الجولة.",
+          "mapsTo": [
+            "vc",
+            "weights"
+          ]
+        },
+        {
+          "id": "next_round",
+          "label": "الحاجة إلى جولة قادمة",
+          "type": "boolean",
+          "required": true,
+          "help": "هل تحتاج جولة أخرى خلال 24 شهرًا؟ «نعم» ليست ضعفًا، لكنها تدخل في خصم المخاطر.",
+          "mapsTo": [
+            "vc",
+            "rfs"
+          ]
+        },
+        {
+          "id": "terminal_growth",
+          "label": "معدل النمو المستدام بعد السنة الخامسة",
+          "type": "percent",
+          "unit": "%",
+          "min": 0,
+          "max": 6,
+          "default": 2,
+          "required": true,
+          "help": "نمو التدفق النقدي بعد أفق التوقع؛ 2–3% معتاد ولا يتجاوز نمو الاقتصاد طويل الأجل. اترك 0 إن لم تعرف.",
+          "mapsTo": [
+            "dcf"
+          ],
+          "field": "terminalGrowth"
+        },
+        {
+          "id": "stake",
+          "label": "نوع الحصة التي تبحث عنها",
+          "type": "select",
+          "required": true,
+          "default": "minority",
+          "options": [
+            {
+              "value": "minority",
+              "label": "حصة أقلية (دون سيطرة)"
+            },
+            {
+              "value": "control",
+              "label": "حصة مسيطرة"
+            }
+          ],
+          "help": "الأقلية تُطبَّق عليها خصومات التسويق والسيطرة كاملة، والمسيطرة بخصم أقل.",
+          "mapsTo": [
+            "multiples"
+          ],
+          "field": "stake"
+        }
+      ]
+    },
+    {
+      "id": "risk",
+      "title": "المخاطر والحوكمة",
+      "description": "مقياس موحّد للمخاطر التي تخصم من التقييم، مع حالة الحوكمة والمستندات النظامية.",
+      "questions": [
+        {
+          "id": "regulatory_risk",
+          "label": "المخاطر التنظيمية",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = لا تراخيص حرجة، 5 = الترخيص شرط للعمل وغير مضمون أو قابل للسحب.",
+          "mapsTo": [
+            "rfs",
+            "dcf"
+          ]
+        },
+        {
+          "id": "technology_risk",
+          "label": "المخاطر التقنية",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = تقنية مثبتة ومختبرة، 5 = اعتماد على تقنية غير مجربة أو على طرف واحد.",
+          "mapsTo": [
+            "rfs",
+            "dcf"
+          ]
+        },
+        {
+          "id": "execution_risk",
+          "label": "مخاطر التنفيذ",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = الفريق نفّذ مشاريع مماثلة، 5 = الخطة تعتمد على تعيينات وشراكات لم تتم.",
+          "mapsTo": [
+            "rfs",
+            "dcf"
+          ]
+        },
+        {
+          "id": "market_risk",
+          "label": "مخاطر السوق",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = طلب مثبت بعقود، 5 = الطلب غير مؤكد ويحتاج تعليم سوق.",
+          "mapsTo": [
+            "rfs",
+            "dcf"
+          ]
+        },
+        {
+          "id": "competition_risk",
+          "label": "مخاطر المنافسة",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = منافسة ضعيفة، 5 = منافس أكبر وأرخص وأسرع في التوزيع.",
+          "mapsTo": [
+            "rfs",
+            "multiples"
+          ]
+        },
+        {
+          "id": "concentration_risk",
+          "label": "مخاطر تركّز العملاء أو الموردين",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = قاعدة عملاء وموردين متنوعة، 5 = عميل أو مورد واحد يشكل معظم الإيراد أو التكلفة.",
+          "mapsTo": [
+            "rfs",
+            "dcf"
+          ]
+        },
+        {
+          "id": "key_person_risk",
+          "label": "مخاطر الاعتماد على أشخاص",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = الإدارة موزعة ومستمرة، 5 = الشركة تتوقف فعليًا بخروج مؤسس أو موظف رئيسي.",
+          "mapsTo": [
+            "rfs",
+            "scorecard"
+          ]
+        },
+        {
+          "id": "funding_liquidity_risk",
+          "label": "مخاطر التمويل والسيولة",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = تمويل كافٍ لأكثر من 24 شهرًا، 5 = النقد يكفي أقل من 3 أشهر ولا يوجد التزام تمويلي.",
+          "mapsTo": [
+            "rfs",
+            "dcf"
+          ]
+        },
+        {
+          "id": "geopolitical_risk",
+          "label": "المخاطر الجيوسياسية",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = لا تعرض مباشر، 5 = تعرض لقيود تجارية أو صراعات أو اضطراب إقليمي مؤثر.",
+          "mapsTo": [
+            "rfs",
+            "dcf"
+          ]
+        },
+        {
+          "id": "currency_risk",
+          "label": "مخاطر العملة",
+          "type": "scale",
+          "min": 1,
+          "max": 5,
+          "required": true,
+          "help": "1 = الإيراد والتكلفة بعملة واحدة، 5 = تكلفة بالدولار وإيراد بالريال بلا تحوط.",
+          "mapsTo": [
+            "rfs",
+            "dcf"
+          ]
+        },
+        {
+          "id": "governance_readiness",
+          "label": "جاهزية الحوكمة والمستندات",
+          "type": "multiselect",
+          "required": true,
+          "default": [
+            "cr"
+          ],
+          "options": [
+            {
+              "value": "board",
+              "label": "مجلس إدارة نظامي"
+            },
+            {
+              "value": "audit",
+              "label": "تدقيق مالي سنوي"
+            },
+            {
+              "value": "policies",
+              "label": "سياسات داخلية مكتوبة"
+            },
+            {
+              "value": "cr",
+              "label": "سجل تجاري ساري"
+            },
+            {
+              "value": "none",
+              "label": "لا شيء مما سبق"
+            }
+          ],
+          "help": "اختر ما هو قائم وموثق؛ غيابها لا يمنع التقييم لكنه يرفع الخصم.",
+          "mapsTo": [
+            "rfs",
+            "dcf",
+            "multiples"
+          ]
+        },
+        {
+          "id": "legal_disputes",
+          "label": "نزاعات قانونية قائمة",
+          "type": "boolean",
+          "required": true,
+          "help": "نزاعات قضائية أو مطالبات ضريبية أو جمركية قائمة؛ «نعم» تستوجب شرحًا في تقرير المنصة.",
+          "mapsTo": [
+            "rfs",
+            "dcf"
+          ]
+        }
+      ]
+    }
+  ]
+}

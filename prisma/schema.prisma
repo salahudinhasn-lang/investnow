@@ -27,6 +27,7 @@ model User {
   auditLogs    AuditLog[]
   decisions    Decision[]
   ownedApps    Application[] @relation("OwnedApplications")
+  valuations   Valuation[]   @relation("OwnedValuations")
 }
 
 // ============ الشركة والطلب ============
@@ -293,4 +294,27 @@ model DocumentDef {
   id        Int    @id @default(autoincrement())
   name      String @unique
   linksJson String // JSON: [["h",65],...]
+}
+
+// ============ أداة التقييم المالي (Equidam-like) ============
+model Valuation {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  companyName String
+  country     String   @default("SA")
+  sector      String   @default("tech")
+  stage       String   @default("seed")
+  currency    String   @default("SAR")
+  inputsJson  String // كل أجوبة المستخدم
+  resultsJson String // نتيجة المحرك كاملة
+  valueLow    Float
+  valueMid    Float
+  valueHigh   Float
+  ownerId     String?
+  owner       User?    @relation("OwnedValuations", fields: [ownerId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([ownerId])
+  @@index([createdAt])
 }

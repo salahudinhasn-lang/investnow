@@ -1,8 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function LoginPage() {
+  const [next, setNext] = useState('/applications');
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search).get('next');
+    if (p && p.startsWith('/')) setNext(p);
+  }, []);
   const [email, setEmail] = useState('accept@demo.sa');
   const [password, setPassword] = useState('demo1234');
   const [error, setError] = useState('');
@@ -19,7 +24,7 @@ export default function LoginPage() {
     });
     const j = await res.json();
     setBusy(false);
-    if (j.ok) location.href = '/';
+    if (j.ok) location.href = next;
     else setError(j.error ?? 'تعذر الدخول');
   };
 

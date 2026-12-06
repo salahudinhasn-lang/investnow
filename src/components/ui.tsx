@@ -63,7 +63,8 @@ export function StatBox({ label, value, hint, color = 'blue' }: { label: string;
 /** شريط علوي مع التنقل والأدوار */
 export function TopBar({ role, name }: { role?: string; name?: string }) {
   const links = [
-    ['/', 'لوحة الطلبات'],
+    ['/applications', 'لوحة الطلبات'],
+    ['/valuation', 'التقييم المالي'],
     ['/settings', 'الإعدادات والسياسة'],
     ['/sectors', 'المراجع القطاعية'],
     ['/scenarios', 'السيناريوهات'],
@@ -72,7 +73,7 @@ export function TopBar({ role, name }: { role?: string; name?: string }) {
   return (
     <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4 flex-wrap">
-        <Link href="/" className="font-extrabold text-brand-700 text-lg">منصة التصنيف الائتماني</Link>
+        <Link href="/applications" className="font-extrabold text-brand-700 text-lg">منصة التصنيف الائتماني</Link>
         <nav className="flex gap-1 flex-wrap text-sm">
           {links.map(([href, label]) => (
             <Link key={href} href={href} className="px-3 py-1.5 rounded-lg hover:bg-brand-50 text-slate-600 font-semibold">{label}</Link>

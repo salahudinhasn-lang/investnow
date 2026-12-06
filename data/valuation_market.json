@@ -1,0 +1,534 @@
+{
+  "version": 1,
+  "asOf": "2026-12",
+  "baseCurrency": "SAR",
+  "countries": {
+    "SA": {
+      "name": "السعودية",
+      "currency": "SAR",
+      "fxToSar": 1,
+      "riskFreeRate": 0.061,
+      "equityRiskPremium": 0.0423,
+      "countryRiskPremium": 0.0078,
+      "corporateTax": 0.2,
+      "zakatRate": 0.025,
+      "vat": 0.15,
+      "sources": [
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (صكوك الحكومة السعودية 10 سنوات: 6.1% في أكتوبر 2026): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf",
+        "Damodaran — Country Risk Premiums, last updated 5 January 2026 (تصنيف Aa3، علاوة مخاطر الدولة 0.78%، إجمالي ERP 5.01%، ضريبة الشركات 20%): https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/ctryprem.html",
+        "PwC Worldwide Tax Summaries — Saudi Arabia: Taxes on corporate income, last reviewed 29 July 2026 (20% ضريبة دخل، زكاة 2.5% على الوعاء الزكوي): https://taxsummaries.pwc.com/saudi-arabia/corporate/taxes-on-corporate-income",
+        "PwC Worldwide Tax Summaries — VAT rates quick chart, last reviewed 29 July 2026 (15%): https://taxsummaries.pwc.com/quick-charts/value-added-tax-vat-rates",
+        "ExchangeRate-API — أسعار الصرف بتاريخ 6 ديسمبر 2026 (الريال أساسًا): https://open.er-api.com/v6/latest/SAR"
+      ]
+    },
+    "AE": {
+      "name": "الإمارات",
+      "currency": "AED",
+      "fxToSar": 1.0211,
+      "riskFreeRate": 0.0493,
+      "equityRiskPremium": 0.0423,
+      "countryRiskPremium": 0.0064,
+      "corporateTax": 0.09,
+      "zakatRate": 0,
+      "vat": 0.05,
+      "sources": [
+        "Damodaran — Country Risk Premiums, last updated 5 January 2026 (تصنيف Aa2، علاوة مخاطر الدولة 0.64%): https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/ctryprem.html",
+        "FRED (Board of Governors H.15) — 10-Year Treasury Constant Maturity 4.93% بتاريخ 30 نوفمبر 2026: https://fred.stlouisfed.org/series/DGS10",
+        "PwC Worldwide Tax Summaries — CIT rates quick chart, last reviewed 9 September 2026 (9%): https://taxsummaries.pwc.com/quick-charts/corporate-income-tax-cit-rates",
+        "PwC Worldwide Tax Summaries — VAT rates quick chart, last reviewed 9 September 2026 (5%): https://taxsummaries.pwc.com/quick-charts/value-added-tax-vat-rates",
+        "ExchangeRate-API — أسعار الصرف بتاريخ 6 ديسمبر 2026 (1 AED = 1.0211 SAR): https://open.er-api.com/v6/latest/SAR"
+      ]
+    },
+    "QA": {
+      "name": "قطر",
+      "currency": "QAR",
+      "fxToSar": 1.0302,
+      "riskFreeRate": 0.0493,
+      "equityRiskPremium": 0.0423,
+      "countryRiskPremium": 0.0064,
+      "corporateTax": 0.1,
+      "zakatRate": 0,
+      "vat": 0,
+      "sources": [
+        "Damodaran — Country Risk Premiums, last updated 5 January 2026 (تصنيف Aa2، علاوة مخاطر الدولة 0.64%): https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/ctryprem.html",
+        "FRED (Board of Governors H.15) — 10-Year Treasury Constant Maturity 4.93% بتاريخ 30 نوفمبر 2026: https://fred.stlouisfed.org/series/DGS10",
+        "PwC Worldwide Tax Summaries — CIT rates quick chart, last reviewed 17 September 2026 (10%، و35% كحد أدنى لشركات البتروكيماويات/البترول): https://taxsummaries.pwc.com/quick-charts/corporate-income-tax-cit-rates",
+        "PwC Worldwide Tax Summaries — VAT rates quick chart, last reviewed 17 September 2026 (لم تُطبَّق ضريبة القيمة المضافة): https://taxsummaries.pwc.com/quick-charts/value-added-tax-vat-rates",
+        "ExchangeRate-API — أسعار الصرف بتاريخ 6 ديسمبر 2026 (1 QAR = 1.0302 SAR): https://open.er-api.com/v6/latest/SAR"
+      ]
+    },
+    "KW": {
+      "name": "الكويت",
+      "currency": "KWD",
+      "fxToSar": 12.2124,
+      "riskFreeRate": 0.0493,
+      "equityRiskPremium": 0.0423,
+      "countryRiskPremium": 0.0091,
+      "corporateTax": 0.15,
+      "zakatRate": 0.01,
+      "vat": 0,
+      "sources": [
+        "Damodaran — Country Risk Premiums, last updated 5 January 2026 (تصنيف A1، علاوة مخاطر الدولة 0.91%): https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/ctryprem.html",
+        "FRED (Board of Governors H.15) — 10-Year Treasury Constant Maturity 4.93% بتاريخ 30 نوفمبر 2026: https://fred.stlouisfed.org/series/DGS10",
+        "PwC Worldwide Tax Summaries — Kuwait: Taxes on corporate income, last reviewed 22 July 2026 (15% على الملكية الأجنبية، زكاة 1% على الشركات المساهمة الكويتية، KFAS 1%): https://taxsummaries.pwc.com/kuwait/corporate/taxes-on-corporate-income",
+        "PwC Worldwide Tax Summaries — VAT rates quick chart, last reviewed 22 July 2026 (لا توجد ضريبة قيمة مضافة مطبقة): https://taxsummaries.pwc.com/quick-charts/value-added-tax-vat-rates",
+        "ExchangeRate-API — أسعار الصرف بتاريخ 6 ديسمبر 2026 (1 KWD = 12.2124 SAR): https://open.er-api.com/v6/latest/SAR"
+      ]
+    },
+    "BH": {
+      "name": "البحرين",
+      "currency": "BHD",
+      "fxToSar": 9.9734,
+      "riskFreeRate": 0.0493,
+      "equityRiskPremium": 0.0423,
+      "countryRiskPremium": 0.0712,
+      "corporateTax": 0,
+      "zakatRate": 0,
+      "vat": 0.1,
+      "sources": [
+        "Damodaran — Country Risk Premiums, last updated 5 January 2026 (تصنيف B2، علاوة مخاطر الدولة 7.12%): https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/ctryprem.html",
+        "FRED (Board of Governors H.15) — 10-Year Treasury Constant Maturity 4.93% بتاريخ 30 نوفمبر 2026: https://fred.stlouisfed.org/series/DGS10",
+        "PwC Worldwide Tax Summaries — CIT rates quick chart, last reviewed 26 July 2026 (0% لغير شركات النفط، 46% لشركات النفط، وقد تُطبق ضريبة الحد الأدنى 15%): https://taxsummaries.pwc.com/quick-charts/corporate-income-tax-cit-rates",
+        "PwC Worldwide Tax Summaries — VAT rates quick chart, last reviewed 26 July 2026 (10%): https://taxsummaries.pwc.com/quick-charts/value-added-tax-vat-rates",
+        "ExchangeRate-API — أسعار الصرف بتاريخ 6 ديسمبر 2026 (1 BHD = 9.9734 SAR): https://open.er-api.com/v6/latest/SAR"
+      ]
+    },
+    "OM": {
+      "name": "عُمان",
+      "currency": "OMR",
+      "fxToSar": 9.753,
+      "riskFreeRate": 0.0493,
+      "equityRiskPremium": 0.0423,
+      "countryRiskPremium": 0.0285,
+      "corporateTax": 0.15,
+      "zakatRate": 0,
+      "vat": 0.05,
+      "sources": [
+        "Damodaran — Country Risk Premiums, last updated 5 January 2026 (تصنيف Baa3، علاوة مخاطر الدولة 2.85%): https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/ctryprem.html",
+        "FRED (Board of Governors H.15) — 10-Year Treasury Constant Maturity 4.93% بتاريخ 30 نوفمبر 2026: https://fred.stlouisfed.org/series/DGS10",
+        "PwC Worldwide Tax Summaries — CIT rates quick chart, last reviewed 7 July 2026 (15%): https://taxsummaries.pwc.com/quick-charts/corporate-income-tax-cit-rates",
+        "PwC Worldwide Tax Summaries — VAT rates quick chart, last reviewed 7 July 2026 (5%): https://taxsummaries.pwc.com/quick-charts/value-added-tax-vat-rates",
+        "ExchangeRate-API — أسعار الصرف بتاريخ 6 ديسمبر 2026 (1 OMR = 9.7530 SAR): https://open.er-api.com/v6/latest/SAR"
+      ]
+    }
+  },
+  "sectors": {
+    "tech": {
+      "label": "تقنية معلومات وبرمجيات",
+      "beta": 1.25,
+      "evEbitda": {
+        "low": 9.5,
+        "mid": 13.5,
+        "high": 20
+      },
+      "evRevenue": {
+        "low": 3.2,
+        "mid": 4.8,
+        "high": 7.2
+      },
+      "revenueGrowthAdj": 1.2,
+      "notes": "المرجع العالمي: Software (System & Application) بمضاعف EV/EBITDA 24.5x وهامش EBITDA 35.9% (داموداران، يناير 2026). معامل تسعير السوق السعودي 0.55 مشتق من P/E قطاع البرمجيات والخدمات في تداول 19.5x مقابل 37.5x للمرجع الأمريكي، فالمتوسط 13.5x. الشركات السعودية أصغر حجمًا وأقل سيولة من نظيرتها الأمريكية؛ للشركات الخاسرة تشغيليًا استخدم EV/Revenue أو مقاييس النمو بدل EBITDA.",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (P/E قطاع Software & Services = 19.5x، TASI = 16.2x): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    },
+    "fintech": {
+      "label": "تقنية مالية (فنتك)",
+      "beta": 1.45,
+      "evEbitda": {
+        "low": 11,
+        "mid": 16,
+        "high": 24
+      },
+      "evRevenue": {
+        "low": 2.2,
+        "mid": 3.5,
+        "high": 5.5
+      },
+      "revenueGrowthAdj": 1.3,
+      "notes": "لا يوجد قطاع فنتك مدرج كافٍ في تداول لبناء مضاعف محلي، والمرجع العالمي Software (Internet) يبلغ 30.3x. خُفّض المتوسط إلى 16x لأن شركات الفنتك السعودية (مدفوعات وتمويل استهلاكي) في مرحلة نمو وأرباح EBITDA هامشية أو سالبة، واعتُمد EV/Revenue 3.5x كمقياس أساسي. النطاق واسع عمدًا والحساسية عالية لجودة المحفظة وتكلفة التمويل.",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (P/E القطاع المالي المتنوع = 32.6x): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    },
+    "ecommerce": {
+      "label": "تجارة إلكترونية",
+      "beta": 1.15,
+      "evEbitda": {
+        "low": 8,
+        "mid": 12,
+        "high": 18
+      },
+      "evRevenue": {
+        "low": 0.8,
+        "mid": 1.2,
+        "high": 2
+      },
+      "revenueGrowthAdj": 1.2,
+      "notes": "المرجع: Retail (General) العالمي 17.4x بهامش EBITDA 10.1%، مع علاوة نمو للتجارة الإلكترونية فوق التجزئة التقليدية. المتوسط 12x وEV/Revenue 1.2x. هوامش القطاع في السعودية مضغوطة بفعل التوصيل والخصومات والمنافسة، لذا يُفضّل تقييم الشركات الخاسرة بمضاعف الإيرادات مع خصم على النمو.",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (P/E قطاع التجزئة = 20.0x): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    },
+    "retail": {
+      "label": "تجزئة",
+      "beta": 0.85,
+      "evEbitda": {
+        "low": 7.5,
+        "mid": 10.5,
+        "high": 15.5
+      },
+      "evRevenue": {
+        "low": 0.7,
+        "mid": 1,
+        "high": 1.5
+      },
+      "revenueGrowthAdj": 1,
+      "notes": "المرجع: Retail (General) 17.4x بهامش EBITDA 10.1%، ومعامل تسعير سعودي 0.60 مشتق من P/E التجزئة في تداول 20.0x مقابل 33.5x للمرجع، فالمتوسط 10.5x. يشمل التجزئة المنظمة والمتاجر الكبرى؛ الهوامش رقيقة وتتأثر بالإيجارات وبرامج الولاء.",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (P/E التجزئة = 20.0x): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    },
+    "food_beverage": {
+      "label": "أغذية ومشروبات",
+      "beta": 0.65,
+      "evEbitda": {
+        "low": 8,
+        "mid": 11,
+        "high": 16
+      },
+      "evRevenue": {
+        "low": 1.2,
+        "mid": 1.7,
+        "high": 2.5
+      },
+      "revenueGrowthAdj": 0.9,
+      "notes": "المرجع: Food Processing 10.0x بهامش EBITDA 15.3%، ومعامل تسعير سعودي 1.10 من P/E الأغذية والمشروبات 18.1x مقابل 16.5x للمرجع، فالمتوسط 11.0x. الطلب المحلي مستقر ومدعوم بالنمو السكاني، لكن ضوابط الأسعار والدعم تحد من مرونة الهوامش.",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (P/E الأغذية والمشروبات = 18.1x): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    },
+    "manufacturing": {
+      "label": "تصنيع",
+      "beta": 1,
+      "evEbitda": {
+        "low": 8,
+        "mid": 11,
+        "high": 16.5
+      },
+      "evRevenue": {
+        "low": 1.3,
+        "mid": 1.9,
+        "high": 2.8
+      },
+      "revenueGrowthAdj": 1,
+      "notes": "المرجع: Building Materials 11.6x بهامش EBITDA 17.3%، مع موازنة مع Machinery 16.2x. لا يوجد P/E موجب لقطاع المواد في تداول (شركات كيماويات خاسرة)، لذا لم يُطبّق معامل تسعير سعودي واعتُمد المرجع العالمي مع خصم طفيف؛ المتوسط 11.0x. حساسية عالية لدورة البناء وأسعار اللقيم.",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (P/E قطاع المواد سالب: لا يوجد مرساة تسعير محلية): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    },
+    "logistics": {
+      "label": "لوجستيات ونقل",
+      "beta": 1,
+      "evEbitda": {
+        "low": 6.5,
+        "mid": 9,
+        "high": 13.5
+      },
+      "evRevenue": {
+        "low": 1,
+        "mid": 1.4,
+        "high": 2
+      },
+      "revenueGrowthAdj": 1.1,
+      "notes": "المرجع: Transportation 12.6x بهامش EBITDA 15.6%، لكن المرجع يضم مشغلين عالميين كبارًا بهياكل أصول مختلفة، فخُفّض المتوسط إلى 9.0x ليقارب مضاعفات شركات النقل واللوجستيات السعودية. القطاع مرتبط بحركة التجارة والملاحة والوقود.",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (P/E النقل = 19.8x): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    },
+    "healthcare": {
+      "label": "رعاية صحية",
+      "beta": 0.85,
+      "evEbitda": {
+        "low": 11,
+        "mid": 15,
+        "high": 22
+      },
+      "evRevenue": {
+        "low": 1.7,
+        "mid": 2.4,
+        "high": 3.5
+      },
+      "revenueGrowthAdj": 1.1,
+      "notes": "مزيج مرجعي من Hospitals 8.9x وHealthcare Products 19.8x بمتوسط مرجعي 14.3x ثم معامل تسعير سعودي 1.05 من P/E الرعاية الصحية 21.9x مقابل 15.6x، فالمتوسط 15.0x. المستشفيات الخاصة الكبرى في السعودية تُسعّر أعلى من المتوسط العالمي بفضل النمو وضغط الطلب؛ يُستخدم P/EBITDA بدل EV/EBITDA عند اختلاف هيكل التمويل.",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (P/E الرعاية الصحية = 21.9x): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    },
+    "education": {
+      "label": "تعليم",
+      "beta": 0.8,
+      "evEbitda": {
+        "low": 7,
+        "mid": 9.5,
+        "high": 14
+      },
+      "evRevenue": {
+        "low": 1.1,
+        "mid": 1.6,
+        "high": 2.4
+      },
+      "revenueGrowthAdj": 1.1,
+      "notes": "المرجع: Education 9.3x بهامش EBITDA 16.6% (داموداران). لا قطاع تعليم منفصل في تداول، فاعتُمد المرجع العالمي مع تعديل طفيف إلى 9.5x. موسمية الرسوم الدراسية، وتقلّص برامج الابتعاث والرسوم الحكومية، وتكاليف الكوادر عوامل تحدد الهوامش.",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (لا يوجد قطاع تعليم مستقل في تصنيف تداول): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    },
+    "construction": {
+      "label": "إنشاءات ومقاولات",
+      "beta": 1.15,
+      "evEbitda": {
+        "low": 7,
+        "mid": 10,
+        "high": 15
+      },
+      "evRevenue": {
+        "low": 0.6,
+        "mid": 0.8,
+        "high": 1.2
+      },
+      "revenueGrowthAdj": 1,
+      "notes": "المرجع: Engineering/Construction 17.2x بهامش EBITDA 8.0%، ومعامل تسعير سعودي 0.59 من P/E السلع الرأسمالية 14.6x مقابل 24.8x، فالمتوسط 10.0x. الهوامش منخفضة وحساسة لمطالبات التغيير وتأخر السداد؛ مضاعف الإيرادات منخفض بطبيعته (0.8x).",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (P/E السلع الرأسمالية = 14.6x): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    },
+    "real_estate": {
+      "label": "عقار",
+      "beta": 0.9,
+      "evEbitda": {
+        "low": 8.5,
+        "mid": 11.8,
+        "high": 17.5
+      },
+      "evRevenue": {
+        "low": 2.1,
+        "mid": 2.9,
+        "high": 4.3
+      },
+      "revenueGrowthAdj": 1,
+      "notes": "المرجع: Real Estate (Development) 10.2x بهامش EBITDA 25.0%، ومعامل تسعير سعودي 1.15 من P/E العقار 18.3x مقابل 13.4x، فالمتوسط 11.5x. شركات التطوير العقاري في السعودية تُقاس أحيانًا بـ P/NAV أو خصم على صافي قيمة الأصول بدل المضاعفات؛ الإيرادات تُعترف على أساس نسبة الإنجاز فتتقلب.",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (P/E العقار = 18.3x، وREITs = 32.5x): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    },
+    "energy": {
+      "label": "طاقة",
+      "beta": 0.8,
+      "evEbitda": {
+        "low": 4.5,
+        "mid": 6,
+        "high": 9
+      },
+      "evRevenue": {
+        "low": 0.9,
+        "mid": 1.3,
+        "high": 1.9
+      },
+      "revenueGrowthAdj": 0.8,
+      "notes": "المرجع: Oil/Gas (Integrated) 8.2x، ومعامل تسعير سعودي 0.74 من P/E الطاقة 14.0x مقابل 19.0x، فالمتوسط 6.0x. مضاعف الإيرادات منخفض ميكانيكيًا (هامش EBITDA المرجعي 21.7%) لأن إيرادات التكرير والتجارة تتضخم بهامش ضعيف؛ اعتمد EBITDA وCFO بدل الإيرادات، ولا تقارن شركة خدمات نفطية بمرجع التكامل.",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (P/E الطاقة = 14.0x): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    },
+    "services": {
+      "label": "خدمات",
+      "beta": 0.9,
+      "evEbitda": {
+        "low": 6,
+        "mid": 8.5,
+        "high": 13
+      },
+      "evRevenue": {
+        "low": 0.9,
+        "mid": 1.3,
+        "high": 2
+      },
+      "revenueGrowthAdj": 1,
+      "notes": "المرجع: Business & Consumer Services 14.3x بهامش EBITDA 15.7%، ومعامل تسعير سعودي 0.58 من P/E الخدمات التجارية 14.0x مقابل 24.2x، فالمتوسط 8.5x. يشمل الخدمات المهنية والصيانة والتشغيل والخدمات الاستهلاكية؛ عقود طويلة الأجل تدعم استقرار التدفق.",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (P/E الخدمات التجارية = 14.0x): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    },
+    "media": {
+      "label": "إعلام وترفيه",
+      "beta": 1,
+      "evEbitda": {
+        "low": 6,
+        "mid": 9,
+        "high": 14
+      },
+      "evRevenue": {
+        "low": 1,
+        "mid": 1.6,
+        "high": 2.4
+      },
+      "revenueGrowthAdj": 0.9,
+      "notes": "المرجع: Entertainment 19.4x، لكن قطاع الإعلام في تداول خاسر (P/E سالب) ويضم شركات صغيرة ذات إيرادات إعلانية متقلبة، فخُفّض المتوسط إلى 9.0x. النطاق واسع والحساسية عالية؛ يُفضّل تقييم الأصول الإعلامية بمضاعف إيرادات أو DCF مع افتراضات نمو متحفظة.",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (P/E الإعلام سالب: −6.8% شهريًا و−61.7% منذ بداية العام): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    },
+    "telecom": {
+      "label": "اتصالات",
+      "beta": 0.65,
+      "evEbitda": {
+        "low": 5.5,
+        "mid": 7.5,
+        "high": 11
+      },
+      "evRevenue": {
+        "low": 1.9,
+        "mid": 2.6,
+        "high": 3.8
+      },
+      "revenueGrowthAdj": 0.9,
+      "notes": "المرجع: Telecom Services 6.5x بهامش EBITDA 34.7%، ومعامل تسعير سعودي 1.15 (سقف المعامل) من P/E الاتصالات 13.9x مقابل 8.0x للمرجع، فالمتوسط 7.5x. السوق السعودي يتكون من ثلاث شركات مدرجة كبرى بهامش مرتفع ونمو منخفض؛ مضاعف الإيرادات مدعوم بثبات الإيرادات.",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (P/E الاتصالات = 13.9x): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    },
+    "utilities": {
+      "label": "مرافق (كهرباء ومياه)",
+      "beta": 0.55,
+      "evEbitda": {
+        "low": 6,
+        "mid": 7.7,
+        "high": 11.5
+      },
+      "evRevenue": {
+        "low": 2,
+        "mid": 2.7,
+        "high": 4.1
+      },
+      "revenueGrowthAdj": 0.8,
+      "notes": "المرجع: Power 12.4x بهامش EBITDA 35.3%، ومعامل تسعير سعودي 0.62 من P/E المرافق 13.1x مقابل 21.0x، فالمتوسط 8.0x. يشمل توليد الكهرباء والمياه وتحلية المياه ومشاريع الطاقة المتجددة؛ التدفقات تعاقدية طويلة الأجل لكنها حساسة لأسعار الوقود والدعم.",
+      "sources": [
+        "Damodaran — EV/EBITDA by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html",
+        "Damodaran — Operating and net margins by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html",
+        "Damodaran — PE ratio by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html",
+        "Damodaran — Betas by sector, data as of January 2026: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html",
+        "AlJazira Capital — Saudi & Global Markets Review, November 2026 (P/E المرافق = 13.1x): https://www.aljaziracapital.com.sa/media/lhph5tsk/saudi-global-markets-review-nov-2026-en.pdf"
+      ]
+    }
+  },
+  "stagePremia": {
+    "idea": 0.4,
+    "seed": 0.3,
+    "early": 0.2,
+    "growth": 0.1,
+    "mature": 0.03
+  },
+  "sizePremium": {
+    "micro": 0.055,
+    "small": 0.035,
+    "mid": 0.015,
+    "large": 0
+  },
+  "survivalRates": {
+    "idea": 0.45,
+    "seed": 0.55,
+    "early": 0.65,
+    "growth": 0.8,
+    "mature": 0.95
+  },
+  "dlom": {
+    "minority": 0.25,
+    "control": 0.1
+  },
+  "dloc": {
+    "minority": 0.15,
+    "control": 0
+  },
+  "exitMultiples": {
+    "tech": 12,
+    "fintech": 14,
+    "ecommerce": 10,
+    "retail": 9.5,
+    "food_beverage": 10,
+    "manufacturing": 10,
+    "logistics": 8.5,
+    "healthcare": 13.5,
+    "education": 9,
+    "construction": 9,
+    "real_estate": 10.5,
+    "energy": 6.5,
+    "services": 8,
+    "media": 8.5,
+    "telecom": 7,
+    "utilities": 7.5
+  },
+  "notes": {
+    "general": "معطيات مرجعية للتقييم — نسخة 1، بتاريخ 2026-12، عملة الأساس الريال السعودي. معدل خصم حقوق الملكية: Re = riskFreeRate + beta × (equityRiskPremium + countryRiskPremium) + sizePremium + stagePremia. حقل equityRiskPremium هو علاوة السوق الناضج 4.23% (داموداران، يناير 2026) وcountryRiskPremium تُضاف داخل القوس قبل ضربها في بيتا؛ لا تُضاف مرة ثانية خارج القوس. WACC = Re × E/(D+E) + Rd × (1 − corporateTax) × D/(D+E). zakatRate ليست بديلاً عن corporateTax: في الشركة السعودية المملوكة لسعوديين أو خليجيين تحل الزكاة 2.5% محل ضريبة الدخل، وفي المملوكة لغير الخليجيين تُطبق 20%، وفي المختلطة يُقسَّم الوعاء بينهما، وكذلك الكويت (زكاة 1% + KFAS 1% + NLST 2.5% للشركات المدرجة). المعدل الخالي من المخاطر: السعودية 6.10% من منحنى الصكوك المحلي لأجل 10 سنوات (أكتوبر 2026)، وبقية الدول 4.93% عائد سند الخزانة الأمريكية (30 نوفمبر 2026) لأن عملاتها مربوطة بالدولار وتُحمَّل مخاطر الدولة في countryRiskPremium لا في المعدل الخالي من المخاطر. مضاعفات القطاعات نطاقات مرجعية لا أسعار صفقات: المتوسط = مضاعف داموداران العالمي × معامل تسعير السوق السعودي المشتق من نسبة P/E القطاع في تداول إلى P/E المرجع الأمريكي، والحدان الأدنى والأعلى هامش −30%/+50% حول المتوسط لتغطية تشتت الشركات الصغيرة والكبيرة. لا تُجمع stagePremia مع survivalRates في التقييم نفسه: إما رفع معدل الخصم أو ترجيح التدفقات باحتمال البقاء، والجمع بينهما يضاعف خصم المخاطر. تراجع القيم نصف سنويًا أو عند تغيّر التصنيف الائتماني أو معدلات الضريبة."
+  }
+}
