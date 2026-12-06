@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Badge, Card, TopBar, useSession } from '@/components/ui';
 import CompanyTab from './tabs/CompanyTab';
 import FinancialTab from './tabs/FinancialTab';
@@ -99,6 +100,7 @@ export default function Workspace({ id }: { id: string }) {
           </div>
           <div className="ms-auto flex gap-2 items-center flex-wrap">
             <a className="btn-ghost" href={`/api/applications/${id}/report?format=xlsx`}>تصدير Excel</a>
+            <Link className="btn-primary" href={`/applications/${id}/report`}>تقرير القرار</Link>
             <a className="btn-ghost" href={`/api/applications/${id}/report?format=pdf`}>تصدير PDF</a>
             <button className="btn-primary" onClick={run} disabled={busy || !canWrite}>
               {busy ? 'جارٍ التشغيل…' : output ? 'إعادة تشغيل المحرك' : 'تشغيل المحرك'}
@@ -128,7 +130,7 @@ export default function Workspace({ id }: { id: string }) {
         {tab === 'questions' && <QuestionsTab detail={detail} output={output} canWrite={!!canWrite} onChanged={load} />}
         {tab === 'documents' && <DocumentsTab detail={detail} output={output} canWrite={!!canWrite} onChanged={load} />}
         {tab === 'gates' && <GatesTab output={output} detail={detail} patch={patch} canWrite={!!canWrite} run={run} />}
-        {tab === 'results' && <ResultsTab output={output} />}
+        {tab === 'results' && <ResultsTab output={output} applicationId={id} />}
       </main>
     </>
   );

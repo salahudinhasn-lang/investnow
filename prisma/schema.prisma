@@ -312,9 +312,30 @@ model Valuation {
   valueHigh   Float
   ownerId     String?
   owner       User?    @relation("OwnedValuations", fields: [ownerId], references: [id])
+  status      String   @default("مبدئي") // مبدئي / قيد التحقق / نهائي
+  verificationJson String @default("{}") // قائمة التحقق + الأسئلة الإضافية
+  finalDecision String? // قبول نهائي / قبول بشروط / رفض
+  verifiedAt  DateTime?
+  documents   ValuationDocument[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@index([ownerId])
   @@index([createdAt])
+}
+
+// مستندات إثبات الأرقام والأجوبة — تُخزَّن في قاعدة البيانات نفسها
+model ValuationDocument {
+  id          String   @id @default(cuid())
+  valuationId String
+  valuation   Valuation @relation(fields: [valuationId], references: [id], onDelete: Cascade)
+  itemKey     String
+  name        String
+  mime        String
+  size        Int
+  data        Bytes
+  uploadedById String?
+  createdAt   DateTime @default(now())
+
+  @@index([valuationId, itemKey])
 }

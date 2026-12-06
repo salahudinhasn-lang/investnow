@@ -1,10 +1,11 @@
 'use client';
 
 import { Badge, AxisChart, Card, Num, Pct, StatBox } from '@/components/ui';
+import { SelfReviewCard } from '@/components/SelfReviewCard';
 import { NoOutput } from '../Workspace';
 import type { EngineOutput } from '@/lib/engine/types';
 
-export default function ResultsTab({ output }: { output: EngineOutput | null }) {
+export default function ResultsTab({ output, applicationId }: { output: EngineOutput | null; applicationId: string }) {
   if (!output) return <NoOutput hint="شغّل المحرك لعرض لوحة النتائج الكاملة" />;
   const d = output.decision;
   const unlabeled = d.scoreLabel === 'غير معتمدة';
@@ -12,6 +13,7 @@ export default function ResultsTab({ output }: { output: EngineOutput | null }) 
 
   return (
     <div className="space-y-3">
+      <SelfReviewCard applicationId={applicationId} />
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <StatBox label="الدرجة الكلية" value={output.totalScore === null ? '—' : output.totalScore.toFixed(2)} hint="من 9" />
         <StatBox label="وسم الدرجة" value={d.scoreLabel} color={unlabeled ? 'red' : 'green'} hint={blocked ? 'عند الرفض/الخطأ' : undefined} />

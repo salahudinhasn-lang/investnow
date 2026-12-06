@@ -25,8 +25,22 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const app = await prisma.application.findUniqueOrThrow({ where: { id }, include: { company: true } });
   const out = runEngine(input);
   const meta = { code: app.code, name: app.company.name };
+  const vRow = await prisma.valuation.findFirst({
+    where: { companyName: { equals: app.company.name, mode: 'insensitive' } },
+    orderBy: { createdAt: 'desc' },
+  });
+  const valuation = vRow
+    ? {
+        code: vRow.code,
+        valueLow: vRow.valueLow,
+        valueMid: vRow.valueMid,
+        valueHigh: vRow.valueHigh,
+        investorStakePct: (JSON.parse(vRow.resultsJson) as { investorStakePct: number | null }).investorStakePct,
+        asOf: vRow.createdAt.toISOString().slice(0, 10),
+      }
+    : null;
   if (format === 'xlsx') {
-    const buf = await buildExcelReport(input, out, meta);
+    const buf = await buildExcelReport(input, out, meta, valuation);
     return new Response(new Uint8Array(buf), {
       headers: {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -35,7 +49,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     });
   }
   if (format === 'pdf') {
-    const html = buildHtmlReport(input, out, meta);
+    const html = buildHtmlReport(input, out, meta, valuation);
     // HTML عربي RTL ← PDF عبر LibreOffice (يدعم تشكيل العربية بشكل صحيح)
     let dir: string | null = null;
     try {
@@ -68,3 +82,4 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   }
   return new Response('صيغة غير مدعومة', { status: 400 });
 }
+

@@ -17,3 +17,7 @@ db/*.db-journal
 
 .vercel
 .env*.local
+
+.zwork-local.log
+.scratch-archive/
+*.tsbuildinfo

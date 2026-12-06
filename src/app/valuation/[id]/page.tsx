@@ -56,10 +56,12 @@ export default async function ValuationResultPage({ params }: { params: Promise<
     <div className="min-h-screen bg-[#f6f8fc]">
       <header className="bg-white border-b border-slate-200 print:hidden">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center gap-3">
-          <Link href="/" className="font-extrabold text-brand-800">فِنومي</Link>
+          <Link href="/" className="font-extrabold text-brand-800">InvestNow</Link>
           <span className="text-slate-300">/</span>
           <span className="text-sm font-bold text-slate-600">تقييم محفوظ</span>
           <div className="ms-auto flex gap-2">
+            <Link href={`/valuation/${row.id}/verify`} className="btn-primary !py-1.5">التحقق والقرار</Link>
+            <Link href={`/valuation/${row.id}/report`} className="btn-ghost !py-1.5">تقرير القرار</Link>
             <Link href="/applications" className="btn-ghost !py-1.5">مساحة العمل</Link>
             <PrintButton />
           </div>
@@ -159,11 +161,12 @@ export default async function ValuationResultPage({ params }: { params: Promise<
         </div>
 
         <div className="flex flex-wrap gap-2 print:hidden">
-          <Link href="/valuation" className="btn-primary">تقييم جديد</Link>
-          <Link href="/applications" className="btn-ghost">مساحة العمل</Link>
-          <Link href="/valuation/methodology" className="btn-ghost">المنهجية</Link>
+          <Link href={`/valuation/${row.id}/verify`} className="btn-primary">التحقق والقرار</Link>
+          <Link href={`/valuation/${row.id}/report`} className="btn-ghost">تقرير القرار الكامل</Link>
+          <Link href="/valuation" className="btn-ghost">تقييم جديد</Link>
         </div>
       </main>
     </div>
   );
 }
+

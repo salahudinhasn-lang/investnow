@@ -6,7 +6,16 @@ import { EngineOutput, EngineInput } from '@/lib/engine/types';
  * (تحويل HTML ← PDF يتم عبر LibreOffice headless لدعم العربية RTL بشكل صحيح).
  */
 
-export async function buildExcelReport(input: EngineInput, out: EngineOutput, meta: { code: string; name: string }): Promise<Buffer> {
+export interface ReportValuation {
+  code: string;
+  valueLow: number;
+  valueMid: number;
+  valueHigh: number;
+  investorStakePct: number | null;
+  asOf?: string;
+}
+
+export async function buildExcelReport(input: EngineInput, out: EngineOutput, meta: { code: string; name: string }, valuation?: ReportValuation | null): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
   wb.views = [{ rightToLeft: true } as unknown as ExcelJS.WorkbookView];
   const num = '#,##0';
@@ -81,6 +90,14 @@ export async function buildExcelReport(input: EngineInput, out: EngineOutput, me
   rs.addRow(['القرار', out.decision.level, out.totalScore ?? '', out.decision.scoreLabel]);
 
   // الفحوصات
+  // التقييم المالي إن وُجد
+  if (valuation) {
+    const vs = wb.addWorksheet('التقييم المالي');
+    vs.addRow(['الرمز', 'أدنى', 'أوسط', 'أعلى', 'حصة المستثمر', 'تاريخ']);
+    vs.addRow([valuation.code, valuation.valueLow, valuation.valueMid, valuation.valueHigh, valuation.investorStakePct ?? '', valuation.asOf ?? '']);
+    vs.getColumn(2).numFmt = num; vs.getColumn(3).numFmt = num; vs.getColumn(4).numFmt = num;
+  }
+
   const ch = wb.addWorksheet('الفحوصات');
   ch.columns = [{ width: 46 }, { width: 10 }, { width: 10 }, { width: 40 }];
   ch.addRow(['الفحص', 'الشدة', 'النتيجة', 'التفصيل']);
@@ -91,7 +108,7 @@ export async function buildExcelReport(input: EngineInput, out: EngineOutput, me
 }
 
 /** تقرير HTML للطباعة إلى PDF عبر LibreOffice — عربي RTL كامل */
-export function buildHtmlReport(input: EngineInput, out: EngineOutput, meta: { code: string; name: string }): string {
+export function buildHtmlReport(input: EngineInput, out: EngineOutput, meta: { code: string; name: string }, valuation?: ReportValuation | null): string {
   const pct = (v: number | null) => (v === null ? '—' : (v * 100).toFixed(1) + '%');
   const fmt = (v: number | null) => (v === null ? '—' : v.toLocaleString('ar-SA', { maximumFractionDigits: 2 }));
   const rows = out.decision.reasons.map((r, i) =>
@@ -138,6 +155,11 @@ export function buildHtmlReport(input: EngineInput, out: EngineOutput, meta: { c
 
 <h2>فحوصات السلامة</h2>
 <table><tr><th>الفحص</th><th>الشدة</th><th>النتيجة</th><th>التفصيل</th></tr>${checkRows}</table>
+
+${valuation ? `<h2>التقييم المالي للشركة</h2>
+<table><tr><th>الرمز</th><th>أدنى</th><th>أوسط</th><th>أعلى</th><th>حصة المستثمر</th></tr>
+<tr><td>${valuation.code}</td><td>${fmt(valuation.valueLow)}</td><td>${fmt(valuation.valueMid)}</td><td>${fmt(valuation.valueHigh)}</td><td>${valuation.investorStakePct === null ? '—' : (valuation.investorStakePct * 100).toFixed(1) + '%'}</td></tr></table>
+<p>تقييم استرشادي بستة أساليب وأوزان المرحلة، وليس تقرير تقييم معتمدًا.</p>` : '<h2>التقييم المالي للشركة</h2><p>لا يوجد تقييم مالي محفوظ لهذه الشركة.</p>'}
 
 <p class="warn">المحرك: ${out.engineVersion} — كل الحدود والأوزان من إعدادات السياسة المعتمدة، والدرجة تُعرض بوسم «${out.decision.scoreLabel}».</p>
 </body></html>`;
