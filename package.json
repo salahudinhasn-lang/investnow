@@ -52,20 +52,23 @@
   },
   "overrides": {
     "exceljs": {
-      "archiver": "^7.0.1",
+      "archiver": "^8.0.0",
       "uuid": "^11.1.0"
     },
     "archiver": {
       "archiver-utils": "^5.0.2",
-      "zip-stream": "^6.0.1",
-      "glob": "^11.0.0"
+      "zip-stream": "^7.0.0",
+      "glob": "^15.0.2"
     },
     "archiver-utils": {
-      "glob": "^15.0.2",
-      "minimatch": "^11.0.10"
+      "glob": "^15.0.2"
     },
     "zip-stream": {
       "archiver-utils": "^5.0.2"
+    },
+    "effect": "^3.22.1",
+    "readdir-glob": {
+      "minimatch": "^11.0.10"
     }
   }
 }
