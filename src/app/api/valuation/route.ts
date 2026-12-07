@@ -19,7 +19,7 @@ const AnswerValue = z.union([z.string().max(500), z.number().finite(), z.boolean
 const ValuationSchema = z.object({
   answers: z.record(z.string().max(64), AnswerValue),
   meta: z.object({
-    companyName: z.string().trim().max(120).optional(),
+    companyName: z.string().trim().max(120).refine((v) => !/<[a-z!/]/i.test(v), 'وسوم غير مسموحة').optional(),
     country: z.enum(['SA', 'AE', 'QA', 'KW', 'BH', 'OM']).optional(),
     sector: z.string().trim().max(40).optional(),
     stage: z.enum(['idea', 'seed', 'early', 'growth', 'mature']).optional(),

@@ -3,19 +3,22 @@ import { requireSession, requireWriter, HttpError } from '@/lib/auth';
 import { handle, readJson } from '@/lib/api';
 import { audit } from '@/lib/audit';
 import { z } from 'zod';
-import { readJsonSafe, cleanNumber } from '@/lib/security';
+import { readJsonSafe } from '@/lib/security';
 
+
+const noMarkup = (v: string) => !/<[a-z!/]/i.test(v);
+const Text = (min: number, max: number) => z.string().trim().min(min).max(max).refine(noMarkup, 'وسوم غير مسموحة');
 
 const CreateSchema = z.object({
-  name: z.string().trim().min(2).max(120),
+  name: Text(2, 120),
   commercialRegister: z.string().trim().regex(/^[0-9]{10}$/, 'السجل التجاري 10 أرقام'),
-  sector: z.string().trim().min(2).max(40),
+  sector: Text(2, 40),
   type: z.enum(['تمويل دين', 'استثمار', 'مختلط']),
   amount: z.number().finite().min(0).max(5_000_000_000).nullable().optional(),
   tenorMonths: z.number().int().min(1).max(360).nullable().optional(),
-  uses: z.string().trim().max(500).optional(),
-  stageMethod: z.string().trim().max(40).optional(),
-  stageManual: z.string().trim().max(40).nullable().optional(),
+  uses: Text(0, 500).optional(),
+  stageMethod: Text(0, 40).optional(),
+  stageManual: Text(0, 40).nullable().optional(),
 });
 
 export async function GET() {

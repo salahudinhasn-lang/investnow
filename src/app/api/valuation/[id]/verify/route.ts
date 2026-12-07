@@ -55,7 +55,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   return handle(async () => {
     const { id } = await params;
     const { v, session } = await load(id);
-    const body = await readJson<{ action: string; itemKey?: string; key?: string; verified?: boolean; note?: string; name?: string; mime?: string; dataBase64?: string; answer?: string }>(req);
+    const body = await readJson<{ action: string; itemKey?: string; key?: string; verified?: boolean; note?: string; name?: string; mime?: string; dataBase64?: string; answer?: string }>(req, 5 * 1024 * 1024);
     const state = stateOf(v.verificationJson);
 
     if (body.action === 'document') {
@@ -85,6 +85,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     if (body.action === 'verify') {
       if (!body.itemKey) throw new HttpError(400, 'البند مطلوب');
+      if ((body.note ?? '').length > 500) throw new HttpError(400, 'سبب الرفض أطول من 500 حرف');
       const item = state.items[body.itemKey] ?? {};
       if (body.verified && !item.docId) throw new HttpError(400, 'ارفع المستند قبل تأكيد التحقق');
       state.items[body.itemKey] = { ...item, verified: !!body.verified, rejected: body.verified ? false : !!body.note, note: body.note };
@@ -95,7 +96,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     if (body.action === 'extra') {
       if (!body.key) throw new HttpError(400, 'السؤال مطلوب');
-      state.extras[body.key] = String(body.answer ?? '').slice(0, 2000);
+      if (String(body.answer ?? '').length > 2000) throw new HttpError(400, 'الإجابة أطول من 2000 حرف');
+      state.extras[body.key] = String(body.answer ?? '').trim();
       await prisma.valuation.update({ where: { id }, data: { verificationJson: JSON.stringify(state), status: 'قيد التحقق' } });
       return payload(await prisma.valuation.findUniqueOrThrow({ where: { id }, include: { documents: { select: { id: true, itemKey: true, name: true, mime: true, size: true, createdAt: true } } } }));
     }
