@@ -43,14 +43,22 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const s = await requireWriter('ANALYST', 'REVIEWER', 'POLICY_MANAGER');
     const { id } = await params;
     await assertApplicationAccess(s, id, { write: true });
+    const declared = Number(req.headers.get('content-length') ?? '0');
+    if (declared > MAX_UPLOAD) throw new HttpError(413, 'حجم الملف يتجاوز 5 ميجابايت');
     const form = await req.formData();
     const file = form.get('file') as File | null;
     const kind = String(form.get('kind') ?? 'تاريخية');
-    if (!file) throw new Error('لم يُرفق ملف');
+    if (!file) throw new HttpError(400, 'لم يُرفق ملف');
+    if (file.size > MAX_UPLOAD) throw new HttpError(413, 'حجم الملف يتجاوز 5 ميجابايت');
+    if (!/\.xlsx$/i.test(file.name)) throw new HttpError(415, 'يُقبل ملف Excel بصيغة xlsx فقط');
     const wb = new ExcelJS.Workbook();
-    await wb.xlsx.load(await file.arrayBuffer());
+    try {
+      await wb.xlsx.load(await file.arrayBuffer());
+    } catch {
+      throw new HttpError(400, 'تعذر قراءة ملف Excel — تأكد أنه ملف xlsx صالح');
+    }
     const ws = wb.worksheets[0];
-    if (!ws) throw new Error('الملف فارغ');
+    if (!ws) throw new HttpError(400, 'الملف فارغ');
     // الصف الأول: الحقول — العمود الأول: السنة
     const header = ws.getRow(1).values as (string | undefined)[];
     const colField: Record<number, string> = {};
@@ -58,7 +66,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       const h = String(header[c] ?? '').trim();
       if (FIELD_ALIASES[h]) colField[c] = FIELD_ALIASES[h];
     }
-    if (Object.keys(colField).length === 0) throw new Error('لم يُعرف أي عمود مالي — استخدم القالب المرفق');
+    if (Object.keys(colField).length === 0) throw new HttpError(400, 'لم يُعرف أي عمود مالي — استخدم القالب المرفق');
     const results: { year: number; balanceDiff: number }[] = [];
     for (let r = 2; r <= ws.rowCount; r++) {
       const row = ws.getRow(r);

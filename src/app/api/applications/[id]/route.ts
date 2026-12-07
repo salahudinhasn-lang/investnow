@@ -31,7 +31,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     await assertApplicationAccess(s, id, { write: true });
     const body = await readJson<Record<string, unknown>>(req);
     const before = await prisma.application.findUnique({ where: { id }, include: { company: true } });
-    if (!before) throw new Error('الطلب غير موجود');
+    if (!before) throw new HttpError(404, 'الطلب غير موجود');
     const companyFields = ['name', 'commercialRegister', 'sector', 'stageMethod', 'stageManual', 'goingConcernDoubt', 'defaultProbability', 'topCustomer', 'top3Customers', 'topSupplier', 'ltmRevenue', 'ltmPrevRevenue'] as const;
     const appFields = ['type', 'amount', 'tenorMonths', 'uses', 'collateralType', 'collateralValue', 'financingInForecast', 'nogoFlags', 'pendingManualChecks', 'status'] as const;
     const cData: Record<string, unknown> = {}, aData: Record<string, unknown> = {};

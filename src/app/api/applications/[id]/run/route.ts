@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { requireWriter } from '@/lib/auth';
+import { requireWriter, HttpError } from '@/lib/auth';
 import { assertApplicationAccess } from '@/lib/authz';
 import { handle, readJson } from '@/lib/api';
 import { audit } from '@/lib/audit';
@@ -13,7 +13,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     await assertApplicationAccess(s, id, { write: true });
     const body = await readJson<{ policyVersionId?: string; policyJson?: string } | undefined>(req).catch(() => undefined);
     const input = await buildEngineInput(id, { policyVersionId: body?.policyVersionId, policyJson: body?.policyJson });
-    if (!input) throw new Error('الطلب غير موجود');
+    if (!input) throw new HttpError(404, 'الطلب غير موجود');
     const output = runEngine(input);
     const active = body?.policyVersionId
       ? await prisma.policyVersion.findUnique({ where: { id: body.policyVersionId } })

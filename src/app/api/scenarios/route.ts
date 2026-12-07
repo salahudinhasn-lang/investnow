@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireSession, requireWriter } from '@/lib/auth';
 import { handle, readJson } from '@/lib/api';
+import { HttpError } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { buildEngineInput } from '@/lib/mapping';
 import { runEngine } from '@/lib/engine/engine';
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
       baseline?: { totalScore: number | null; level: string } | null;
     }>(req);
     const input = await buildEngineInput(body.applicationId ?? '', { policyVersionId: body.policyVersionId });
-    if (!input) throw new Error('حدد طلبًا أساسًا صحيحًا');
+    if (!input) throw new HttpError(400, 'حدد طلبًا أساسًا صحيحًا');
     if (body.overrides?.input) {
       for (const [k, v] of Object.entries(body.overrides.input)) {
         if (k in input.company) (input.company as unknown as Record<string, unknown>)[k] = v;

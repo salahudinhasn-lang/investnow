@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
 import { handle } from '@/lib/api';
+import { HttpError } from '@/lib/auth';
 
 /** مقارنة نسختين: الفروق المسطحة في كل مسار إعداد */
 export async function GET(req: Request) {
@@ -9,12 +10,12 @@ export async function GET(req: Request) {
     const url = new URL(req.url);
     const a = url.searchParams.get('a');
     const b = url.searchParams.get('b');
-    if (!a || !b) throw new Error('حدد نسختين للمقارنة');
+    if (!a || !b) throw new HttpError(400, 'حدد نسختين للمقارنة');
     const [va, vb] = await Promise.all([
       prisma.policyVersion.findUnique({ where: { id: a } }),
       prisma.policyVersion.findUnique({ where: { id: b } }),
     ]);
-    if (!va || !vb) throw new Error('نسخة غير موجودة');
+    if (!va || !vb) throw new HttpError(404, 'نسخة غير موجودة');
     const flat = (obj: unknown, path = '', out: Record<string, unknown> = {}): Record<string, unknown> => {
       if (obj !== null && typeof obj === 'object' && !Array.isArray(obj)) {
         for (const [k, v] of Object.entries(obj as Record<string, unknown>)) flat(v, path ? `${path}.${k}` : k, out);
