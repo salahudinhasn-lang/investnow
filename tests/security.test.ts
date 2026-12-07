@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { createHmac } from 'crypto';
 import { cleanEnum, cleanNumber, cleanText } from '../src/lib/security';
+import { createToken, verifyToken, SESSION_TTL } from '../src/lib/auth';
 import { hashPassword, verifyPassword } from '../src/lib/auth';
 import { HttpError } from '../src/lib/auth';
 
@@ -58,5 +60,40 @@ describe('كلمات السر', () => {
     const res = verifyPassword('whatever', legacy);
     expect(res.ok).toBe(false);
     expect(res.needsRehash).toBe(false); // كلمة سر خاطئة ⇒ لا ترقية
+  });
+});
+
+
+describe('الجلسة الموقّعة', () => {
+  const secret = process.env.AUTH_SECRET && process.env.AUTH_SECRET.length >= 32
+    ? process.env.AUTH_SECRET
+    : 'dev-secret-change-me-in-production-0123456789';
+  const sign = (payload: Record<string, unknown>) => {
+    const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
+    return body + '.' + createHmac('sha256', secret).update(body).digest('base64url');
+  };
+  const base = { uid: 'u1', role: 'ANALYST', name: 'مستخدم', email: 'a@b.sa' };
+
+  it('يقبل توكنًا صادرًا عن المنصة ويحمل مدة 8 ساعات', () => {
+    const t = createToken(base);
+    const s = verifyToken(t);
+    expect(s?.uid).toBe('u1');
+    expect(s?.exp).toBeGreaterThan(Date.now() + SESSION_TTL - 5000);
+  });
+
+  it('يرفض توكنًا منتهي الصلاحية', () => {
+    expect(verifyToken(sign({ ...base, exp: Date.now() - 1000 }))).toBeNull();
+  });
+
+  it('يرفض توقيعًا معدّلًا أو توقيعًا بطول مختلف', () => {
+    const t = createToken(base);
+    expect(verifyToken(t.slice(0, -2) + 'xx')).toBeNull();
+    expect(verifyToken(sign({ ...base, exp: Date.now() + 1000 }).replace(/\.[^.]+$/, '.short'))).toBeNull();
+  });
+
+  it('يرفض توكنًا بلا uid أو بصيغة غير صالحة', () => {
+    expect(verifyToken(sign({ ...base, uid: '', exp: Date.now() + 1000 }))).toBeNull();
+    expect(verifyToken('not-a-token')).toBeNull();
+    expect(verifyToken(undefined)).toBeNull();
   });
 });
