@@ -45,5 +45,22 @@
   },
   "devDependencies": {
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "exceljs": {
+      "archiver": "^7.0.1",
+      "uuid": "^11.1.0"
+    },
+    "archiver": {
+      "archiver-utils": "^5.0.2",
+      "zip-stream": "^6.0.1",
+      "glob": "^11.0.0"
+    },
+    "archiver-utils": {
+      "glob": "^11.0.0"
+    },
+    "zip-stream": {
+      "archiver-utils": "^5.0.2"
+    }
   }
 }
