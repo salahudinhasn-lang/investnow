@@ -26,3 +26,4 @@ db/*.db-journal
 
 # Prisma 7 client — يُولَّد في البناء (npm run db:generate)
 src/generated/
+.zwork-smoke.log
