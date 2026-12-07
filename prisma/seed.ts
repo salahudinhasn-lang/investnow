@@ -4,10 +4,12 @@
  * + الحالة الذهبية (demo) كطلب جاهز.
  * التشغيل: npm run db:seed
  */
-import { PrismaClient } from '@prisma/client';
+import 'dotenv/config';
+import { PrismaClient } from '../src/generated/prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL ?? '' }) });
 
 // محرك المنصة نفسه — قرارات الديمو تُحسب بمحسوبات المحرك الحقيقية لا قيمًا جامدة
 const { loadAll, referenceWithVariant, defaultSectorRefs } = require('../src/lib/engine/defaults');

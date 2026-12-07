@@ -54,7 +54,8 @@ const require = createRequire(import.meta.url);
 
 async function openClient() {
   try {
-    const { PrismaClient } = require('@prisma/client');
+    const { PrismaClient } = require('../src/generated/prisma/client.js');
+    const { PrismaPg } = require('@prisma/adapter-pg');
     const prisma = new PrismaClient({ datasourceUrl: url });
     await prisma.$connect();
     await prisma.$queryRaw`select 1`;

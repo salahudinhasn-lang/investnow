@@ -26,7 +26,8 @@
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
-    "@prisma/client": "^6.16.2",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@types/node": "^24.3.1",
     "@types/react": "^19.1.12",
     "@types/react-dom": "^19.1.9",
@@ -34,8 +35,9 @@
     "bcryptjs": "^3.0.3",
     "exceljs": "^4.4.0",
     "next": "^16.5.0",
+    "pg": "^8.23.1",
     "postcss": "^8.5.6",
-    "prisma": "^6.16.2",
+    "prisma": "^7.10.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "tailwindcss": "^3.4.17",
@@ -44,6 +46,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "dotenv": "^18.0.10",
     "vitest": "^5.1.2"
   },
   "overrides": {

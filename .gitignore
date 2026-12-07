@@ -23,3 +23,6 @@ db/*.db-journal
 *.tsbuildinfo
 .env*
 !.env.example
+
+# Prisma 7 client — يُولَّد في البناء (npm run db:generate)
+src/generated/
