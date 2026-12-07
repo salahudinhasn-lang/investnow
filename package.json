@@ -33,7 +33,7 @@
     "autoprefixer": "^10.4.21",
     "bcryptjs": "^3.0.3",
     "exceljs": "^4.4.0",
-    "next": "15.5.29",
+    "next": "^16.5.0",
     "postcss": "^8.5.6",
     "prisma": "^6.16.2",
     "react": "19.1.0",
@@ -57,7 +57,8 @@
       "glob": "^11.0.0"
     },
     "archiver-utils": {
-      "glob": "^11.0.0"
+      "glob": "^15.0.2",
+      "minimatch": "^11.0.10"
     },
     "zip-stream": {
       "archiver-utils": "^5.0.2"

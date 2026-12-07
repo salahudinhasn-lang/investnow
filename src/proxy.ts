@@ -5,6 +5,8 @@ import { NextResponse, type NextRequest } from 'next/server';
  * 1) فرض HTTPS في الإنتاج (أي طلب http يُحوَّل 308 إلى https).
  * 2) رفض الطلبات المعدِّلة العابرة للمواقع على /api (حماية CSRF).
  * 3) ترويسات أمان على كل استجابة (HSTS, CSP, nosniff, منع التأطير الخارجي).
+ *
+ * ملاحظة: في Next 16 صار اسم هذا الملف proxy.ts والدالة proxy (بديل middleware).
  */
 
 const isProd = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
@@ -34,7 +36,7 @@ function securityHeaders(isHttps: boolean): Record<string, string> {
   return h;
 }
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const host = req.headers.get('host') ?? '';
   const proto = (req.headers.get('x-forwarded-proto') ?? '').split(',')[0].trim().toLowerCase();
   const isHttp = proto === 'http';
