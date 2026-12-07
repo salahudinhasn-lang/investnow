@@ -12,6 +12,7 @@ import { PrismaClient } from '../src/generated/prisma/client.ts';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 const APPLY = process.argv.includes('--apply');
+const IDS = (process.argv.find((a) => a.startsWith('--ids=')) ?? '').replace('--ids=', '').split(',').map((s) => s.trim()).filter(Boolean);
 const PREFIXES = ['شركة فحص شامل', 'شركة فحص تقييم', 'شركة اختبار أمني', 'Prod Flow Check'];
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL ?? '' }) });
@@ -20,6 +21,40 @@ const like = (p) => PREFIXES.map((x) => ({ name: { startsWith: x } }));
 const likeVal = (p) => PREFIXES.map((x) => ({ companyName: { startsWith: x } }));
 
 try {
+  if (IDS.length) {
+    const foundV = await prisma.valuation.findMany({ where: { id: { in: IDS } }, select: { id: true, code: true, companyName: true } });
+    const foundA = await prisma.application.findMany({ where: { id: { in: IDS } }, select: { id: true, code: true, company: { select: { name: true } } } });
+    console.log('معرّفات محددة:');
+    for (const v of foundV) console.log(`  - تقييم ${v.code} (${v.companyName})`);
+    for (const a of foundA) console.log(`  - طلب ${a.code} (${a.company.name})`);
+    if (!APPLY) { console.log('\n(عرض فقط) أضف --apply للحذف الفعلي.'); }
+    else {
+      const appIds = foundA.map((a) => a.id);
+      const valIds = foundV.map((v) => v.id);
+      const companyIds = (await prisma.application.findMany({ where: { id: { in: appIds } }, select: { companyId: true } })).map((x) => x.companyId);
+      await prisma.$transaction(async (tx) => {
+        if (appIds.length) {
+          await tx.decision.deleteMany({ where: { applicationId: { in: appIds } } });
+          await tx.gateCheck.deleteMany({ where: { applicationId: { in: appIds } } });
+          await tx.questionAnswer.deleteMany({ where: { applicationId: { in: appIds } } });
+          await tx.financialStatement.deleteMany({ where: { applicationId: { in: appIds } } });
+          await tx.documentState.deleteMany({ where: { applicationId: { in: appIds } } });
+          await tx.agingReport.deleteMany({ where: { applicationId: { in: appIds } } });
+          await tx.application.deleteMany({ where: { id: { in: appIds } } });
+        }
+        if (valIds.length) {
+          await tx.valuationDocument.deleteMany({ where: { valuationId: { in: valIds } } });
+          await tx.valuation.deleteMany({ where: { id: { in: valIds } } });
+        }
+        if (companyIds.length) await tx.company.deleteMany({ where: { id: { in: companyIds } } });
+        await tx.auditLog.deleteMany({ where: { entityId: { in: [...appIds, ...valIds] } } });
+      });
+      console.log('\n✔ حُذفت السجلات المحددة.');
+    }
+    await prisma.$disconnect();
+    process.exit(0);
+  }
+
   const companies = await prisma.company.findMany({
     where: { OR: PREFIXES.map((x) => ({ name: { startsWith: x } })) },
     include: { applications: { select: { id: true, code: true } } },
