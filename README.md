@@ -8,7 +8,7 @@
 - **Tailwind CSS** مع خط Cairo واتجاه `rtl` — مكونات بأسلوب shadcn/ui مكتوبة يدويًا (بدون CLI تفاعلي).
 - **Prisma + PostgreSQL (Supabase)** — قاعدة الإنتاج والتطوير على Supabase؛ لا يوجد أي اعتماد على ملف محلي.
 - **محرك الدرجات**: مكتبة TypeScript نقية في `src/lib/engine/` بلا أي اعتماد على الواجهة أو قاعدة البيانات — كل مرحلة دالة نقية قابلة للاختبار وتعيد مخرجات وسيطة كاملة.
-- **Vitest** للاختبارات (130 اختبارًا)، **ExcelJS** لتصدير/استيراد Excel، **PDF عبر LibreOffice headless** عند توفره (وعلى بيئات Serverless يُعاد تقرير HTML جاهز للطباعة بدلًا منه).
+- **Vitest** للاختبارات (134 اختبارًا)، **ExcelJS** لتصدير/استيراد Excel، **PDF عبر LibreOffice headless** عند توفره (وعلى بيئات Serverless يُعاد تقرير HTML جاهز للطباعة بدلًا منه).
 - **مصادقة بجلسات موقّعة HMAC** + أدوار: محلل / مراجع / لجنة ائتمان / مدير سياسة / مدقق (قراءة فقط).
 
 ## التشغيل
@@ -18,7 +18,7 @@
 ```bash
 npm install            # تثبيت الاعتماديات
 npm run setup          # prisma db push + seed (يحمّل reference_data.json كاملًا)
-npm run test           # اختبارات المحرك والتحقق (130 اختبارًا)
+npm run test           # اختبارات المحرك والتحقق (134 اختبارًا)
 npm run dev            # خادم التطوير على المنفذ 3000 (npm run dev يشغّل ensure-db أولًا)
 npm run build          # prisma generate && next build
 ```
@@ -207,4 +207,6 @@ npx prisma db push && npm run db:seed
 
 المنصة تُدار بجلسات موقّعة (HMAC) مدتها 8 ساعات، وكوكي `HttpOnly + Secure + SameSite=Lax`. كلمات السر بـ`bcrypt` (cost 12) مع ترقية تلقائية للهاشات القديمة. كل مسار كتابة يمر بـ: تحقق دور + عزل ملكية (`assertApplicationAccess`) + تحقق `zod` + حد حجم. الدخول محمي بـ5 محاولات/بريد و20/IP كل 15 دقيقة. و`src/middleware.ts` يفرض https ويضيف CSP/HSTS ويمنع الطلبات المعدِّلة العابرة للمواقع.
 
-تفاصيل المراجعة والاختبارات والبنود المتبقية: [`docs/security-hardening.md`](docs/security-hardening.md).
+تفاصيل المراجعة والاختبارات والبنود المتبقية: [`docs/security-hardening.md`](docs/security-hardening.md). عزل قاعدة البيانات: [`docs/rls.md`](docs/rls.md).
+- **Prisma 7** مع `prisma.config.ts` وdriver adapter (`@prisma/adapter-pg`)، والعميل يُولَّد في `src/generated/prisma` أثناء البناء.
+- **عزل البيانات**: طبقة تطبيق (`assertApplicationAccess` في كل مسار) + سياسات RLS جاهزة ومُختبرة في `prisma/rls/` (غير مفعّلة — انظر `docs/rls.md`).
