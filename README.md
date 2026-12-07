@@ -19,6 +19,7 @@
 npm install            # تثبيت الاعتماديات
 npm run setup          # prisma db push + seed (يحمّل reference_data.json كاملًا)
 npm run test           # اختبارات المحرك والتحقق (134 اختبارًا)
+npm run smoke          # فحص E2E شامل ضد بيئة (BASE=... افتراضيًا localhost:3200)
 npm run dev            # خادم التطوير على المنفذ 3000 (npm run dev يشغّل ensure-db أولًا)
 npm run build          # prisma generate && next build
 ```
@@ -207,6 +208,6 @@ npx prisma db push && npm run db:seed
 
 المنصة تُدار بجلسات موقّعة (HMAC) مدتها 8 ساعات، وكوكي `HttpOnly + Secure + SameSite=Lax`. كلمات السر بـ`bcrypt` (cost 12) مع ترقية تلقائية للهاشات القديمة. كل مسار كتابة يمر بـ: تحقق دور + عزل ملكية (`assertApplicationAccess`) + تحقق `zod` + حد حجم. الدخول محمي بـ5 محاولات/بريد و20/IP كل 15 دقيقة. و`src/middleware.ts` يفرض https ويضيف CSP/HSTS ويمنع الطلبات المعدِّلة العابرة للمواقع.
 
-تفاصيل المراجعة والاختبارات والبنود المتبقية: [`docs/security-hardening.md`](docs/security-hardening.md). عزل قاعدة البيانات: [`docs/rls.md`](docs/rls.md).
+تفاصيل المراجعة والاختبارات والبنود المتبقية: [`docs/security-hardening.md`](docs/security-hardening.md). عزل قاعدة البيانات: [`docs/rls.md`](docs/rls.md). فحص شامل لكل المسارات والأدوار: [`docs/verification-2026-12-07.md`](docs/verification-2026-12-07.md) (`node scripts/smoke-e2e.mjs`).
 - **Prisma 7** مع `prisma.config.ts` وdriver adapter (`@prisma/adapter-pg`)، والعميل يُولَّد في `src/generated/prisma` أثناء البناء.
 - **عزل البيانات**: طبقة تطبيق (`assertApplicationAccess` في كل مسار) + سياسات RLS جاهزة ومُختبرة في `prisma/rls/` (غير مفعّلة — انظر `docs/rls.md`).

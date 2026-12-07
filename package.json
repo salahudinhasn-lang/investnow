@@ -14,7 +14,12 @@
     "test:watch": "vitest",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "setup": "prisma db push && tsx prisma/seed.ts"
+    "setup": "prisma db push && tsx prisma/seed.ts",
+    "smoke": "node scripts/smoke-e2e.mjs",
+    "db:generate": "prisma generate",
+    "db:rls:check": "node scripts/apply-rls.mjs",
+    "db:rls:apply": "node scripts/apply-rls.mjs --apply",
+    "data:cleanup": "tsx scripts/cleanup-test-data.mjs"
   },
   "trustedDependencies": [
     "@prisma/client",
