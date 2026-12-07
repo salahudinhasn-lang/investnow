@@ -41,20 +41,19 @@
 | `run`/`whatif`/`PATCH` على طلب غير موجود | 500 | 404 |
 | رفع Excel (تحقق الحجم/النوع) | كان مطلوبًا وفُقد في دمج سابق | أُعيد: 5MB، `.xlsx` فقط، رفض الملف التالف 400 |
 
-## سجلات الفحص الحالية
+## سجلات الفحص
 
-أنشأ الفحص سجلات تجريبية في قاعدة البيانات (لأن المنصة بلا مسار حذف للطلبات):
-
-| النوع | الأسماء |
-|---|---|
-| طلبات | `APP-MXD7AFQO`, `APP-MXD7FXUO`, `APP-MXD7IA2F`, `APP-MXD7PU3Q`, `APP-MXD1JUGA` |
-| تقييمات | `VAL-Y6D2GAYX` (Prod Flow Check) + 4 تقييمات من جولات الفحص |
-
-للتنظيف (عرض أولًا ثم حذف):
+حُذفت سجلات فحص اليوم (5 طلبات + 5 تقييمات) بعد الفحص باستخدام:
 
 ```bash
-node scripts/cleanup-test-data.mjs          # عرض فقط
-node scripts/cleanup-test-data.mjs --apply  # حذف
+node scripts/cleanup-test-data.mjs --ids=<ids> --apply
+```
+
+بقيت بيانات الديمو فقط (DEMO-001، DEMO-002) وبعض سجلات جولات سابقة (تقييمات `فينومي تك` و`Prod Flow Check`). الأداة تدعم أيضًا الحذف بالبادئات:
+
+```bash
+npm run data:cleanup            # عرض فقط
+npm run data:cleanup -- --apply # حذف
 ```
 
 ## حدود معروفة
