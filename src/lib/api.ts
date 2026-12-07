@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { HttpError } from './auth';
 
-/** غلاف موحد لمسارات الـAPI: تحويل الأخطاء إلى استجابات واضحة */
+/**
+ * غلاف موحد لمسارات الـAPI: تحويل الأخطاء إلى استجابات واضحة.
+ * أي خطأ غير متوقع يُسجَّل داخليًا وتُعاد رسالة عامة بلا تفاصيل تقنية.
+ */
 export function handle<T>(fn: () => Promise<T>): Promise<NextResponse> {
   return fn()
     .then((data) => NextResponse.json({ ok: true, data: data ?? null }))
@@ -9,8 +12,12 @@ export function handle<T>(fn: () => Promise<T>): Promise<NextResponse> {
       if (e instanceof HttpError) {
         return NextResponse.json({ ok: false, error: e.message }, { status: e.status });
       }
-      console.error(e);
-      return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : 'خطأ غير متوقع' }, { status: 500 });
+      const ref = Math.random().toString(36).slice(2, 10).toUpperCase();
+      console.error(`[api:${ref}]`, e);
+      return NextResponse.json(
+        { ok: false, error: 'حدث خطأ غير متوقع. حاول لاحقًا.', ref },
+        { status: 500 },
+      );
     });
 }
 

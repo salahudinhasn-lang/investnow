@@ -7,6 +7,7 @@ import { computeFundingScore } from '@/lib/valuation/funding-score';
 import type { ValuationResult } from '@/lib/valuation/types';
 
 const MAX = 3 * 1024 * 1024;
+const ALLOWED_MIME = new Set(['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel', 'text/csv', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']);
 
 async function load(id: string) {
   const v = await prisma.valuation.findUnique({ where: { id }, include: { documents: { select: { id: true, itemKey: true, name: true, mime: true, size: true, createdAt: true } } } });
@@ -59,6 +60,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     if (body.action === 'document') {
       if (!body.itemKey || !body.name || !body.dataBase64) throw new HttpError(400, 'بيانات المستند ناقصة');
+      const known = buildChecklist(JSON.parse(v.inputsJson) as Record<string, unknown>).some((i) => i.key === body.itemKey);
+      if (!known) throw new HttpError(400, 'بند التحقق غير معروف');
+      if (!ALLOWED_MIME.has(body.mime ?? '')) throw new HttpError(415, 'نوع الملف غير مسموح (PDF، صور، Excel، CSV، Word)');
+      if (body.name.length > 180) throw new HttpError(400, 'اسم الملف طويل جدًا');
       const buf = Buffer.from(body.dataBase64, 'base64');
       if (buf.length > MAX) throw new HttpError(413, 'حجم المستند يتجاوز 3 ميجابايت');
       const doc = await prisma.valuationDocument.create({

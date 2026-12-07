@@ -1,12 +1,14 @@
 import { requireWriter } from '@/lib/auth';
+import { assertApplicationAccess } from '@/lib/authz';
 import { handle, readJson } from '@/lib/api';
 import { buildEngineInput } from '@/lib/mapping';
 import { runEngine } from '@/lib/engine/engine';
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   return handle(async () => {
-    await requireWriter('ANALYST', 'REVIEWER', 'COMMITTEE', 'POLICY_MANAGER');
+    const s = await requireWriter('ANALYST', 'REVIEWER', 'COMMITTEE', 'POLICY_MANAGER');
     const { id } = await params;
+    await assertApplicationAccess(s, id, { write: true });
     const body = await readJson<{ policyJson: string; inputOverrides?: Record<string, unknown> }>(req);
     const input = await buildEngineInput(id, { policyJson: body.policyJson });
     if (!input) throw new Error('الطلب غير موجود');

@@ -1,7 +1,22 @@
 import { prisma } from '@/lib/db';
-import { requireSession, requireWriter } from '@/lib/auth';
+import { requireSession, requireWriter, HttpError } from '@/lib/auth';
 import { handle, readJson } from '@/lib/api';
 import { audit } from '@/lib/audit';
+import { z } from 'zod';
+import { readJsonSafe, cleanNumber } from '@/lib/security';
+
+
+const CreateSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  commercialRegister: z.string().trim().regex(/^[0-9]{10}$/, 'السجل التجاري 10 أرقام'),
+  sector: z.string().trim().min(2).max(40),
+  type: z.enum(['تمويل دين', 'استثمار', 'مختلط']),
+  amount: z.number().finite().min(0).max(5_000_000_000).nullable().optional(),
+  tenorMonths: z.number().int().min(1).max(360).nullable().optional(),
+  uses: z.string().trim().max(500).optional(),
+  stageMethod: z.string().trim().max(40).optional(),
+  stageManual: z.string().trim().max(40).nullable().optional(),
+});
 
 export async function GET() {
   return handle(async () => {
@@ -26,10 +41,11 @@ export async function GET() {
 export async function POST(req: Request) {
   return handle(async () => {
     const s = await requireWriter('ANALYST', 'REVIEWER', 'POLICY_MANAGER');
-    const body = await readJson<{
-      name: string; commercialRegister: string; sector: string; type: string; amount?: number | null;
-      tenorMonths?: number | null; uses?: string; stageMethod?: string; stageManual?: string | null;
-    }>(req);
+    const parsed = CreateSchema.safeParse(await readJsonSafe<unknown>(req, 32 * 1024));
+    if (!parsed.success) {
+      throw new HttpError(400, 'بيانات الطلب غير صالحة: ' + parsed.error.issues[0].message);
+    }
+    const body = parsed.data;
     const code = 'APP-' + Date.now().toString(36).toUpperCase();
     const company = await prisma.company.create({
       data: {

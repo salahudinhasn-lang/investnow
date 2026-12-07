@@ -5,7 +5,7 @@
  * التشغيل: npm run db:seed
  */
 import { PrismaClient } from '@prisma/client';
-import { scryptSync, randomBytes } from 'crypto';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
@@ -14,9 +14,8 @@ const { loadAll, referenceWithVariant, defaultSectorRefs } = require('../src/lib
 const { buildEngineInput } = require('../src/lib/mapping');
 const { runEngine } = require('../src/lib/engine/engine');
 
-function hashPassword(password: string): string {
-  const salt = randomBytes(16).toString('hex');
-  return salt + ':' + scryptSync(password, salt, 64).toString('hex');
+function hashPassword(pw: string): string {
+  return 'bcrypt$' + bcrypt.hashSync(pw, 12);
 }
 
 /** توليد قرار حقيقي عبر المحرك وتسجيله (كما يفعل مسار /run) — يعيد المستوى والدرجة */

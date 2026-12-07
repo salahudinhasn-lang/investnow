@@ -2,11 +2,13 @@ import { prisma } from '@/lib/db';
 import { requireSession, requireWriter, HttpError } from '@/lib/auth';
 import { handle, readJson } from '@/lib/api';
 import { audit } from '@/lib/audit';
+import { assertApplicationAccess } from '@/lib/authz';
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   return handle(async () => {
     const s = await requireSession();
     const { id } = await params;
+    await assertApplicationAccess(s, id);
     const app = await prisma.application.findUnique({
       where: { id },
       include: {
@@ -14,9 +16,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
         decisions: { orderBy: { at: 'desc' }, take: 1 },
       },
     });
-    if (!app) throw new Error('الطلب غير موجود');
-    // المحلل يفتح طلباته فقط؛ بقية الأدوار تفتح الكل
-    if (s.role === 'ANALYST' && app.ownerId !== s.uid) throw new HttpError(403, 'هذا الطلب ليس من إنشائك');
+    if (!app) throw new HttpError(404, 'الطلب غير موجود');
     const questions = await prisma.question.findMany({ include: { options: true, stageCoeffs: true }, orderBy: { id: 'asc' } });
     const docDefs = await prisma.documentDef.findMany({ orderBy: { id: 'asc' } });
     const indicators = await prisma.indicator.findMany();
@@ -28,6 +28,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   return handle(async () => {
     const s = await requireWriter('ANALYST', 'REVIEWER', 'POLICY_MANAGER');
     const { id } = await params;
+    await assertApplicationAccess(s, id, { write: true });
     const body = await readJson<Record<string, unknown>>(req);
     const before = await prisma.application.findUnique({ where: { id }, include: { company: true } });
     if (!before) throw new Error('الطلب غير موجود');

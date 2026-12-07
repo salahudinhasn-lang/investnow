@@ -1,10 +1,12 @@
 import { prisma } from '@/lib/db';
-import { requireWriter } from '@/lib/auth';
+import { requireWriter, HttpError } from '@/lib/auth';
+import { assertApplicationAccess } from '@/lib/authz';
 import { handle } from '@/lib/api';
 import { audit } from '@/lib/audit';
 import ExcelJS from 'exceljs';
 
 // حقول قالب القوائم (V25) بالعربية والإنجليزية
+const MAX_UPLOAD = 5 * 1024 * 1024;
 const FIELD_ALIASES: Record<string, string> = {
   'الإيرادات': 'rev', 'Revenue': 'rev', 'rev': 'rev',
   'تكلفة المبيعات': 'cogs', 'COGS': 'cogs', 'cogs': 'cogs',
@@ -40,6 +42,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   return handle(async () => {
     const s = await requireWriter('ANALYST', 'REVIEWER', 'POLICY_MANAGER');
     const { id } = await params;
+    await assertApplicationAccess(s, id, { write: true });
     const form = await req.formData();
     const file = form.get('file') as File | null;
     const kind = String(form.get('kind') ?? 'تاريخية');

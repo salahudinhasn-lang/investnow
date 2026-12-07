@@ -1,10 +1,23 @@
-﻿import { prisma } from '@/lib/db';
+import { prisma } from '@/lib/db';
 import { requireWriter } from '@/lib/auth';
+import { assertApplicationAccess } from '@/lib/authz';
 import { handle, readJson } from '@/lib/api';
 import { HttpError } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { balanceDiff } from '@/lib/engine/indicators';
 import { activePolicy } from '@/lib/mapping';
+import { z } from 'zod';
+import { readJsonSafe } from '@/lib/security';
+
+
+const StatementSchema = z.object({
+  kind: z.enum(['hist', 'proj']),
+  year: z.number().int().min(1900).max(2100),
+  label: z.string().trim().max(40).default(''),
+  sourceType: z.string().trim().max(30).default('يدوي'),
+  fields: z.record(z.string().max(8), z.number().finite().min(-1e12).max(1e12).nullable()).default({}),
+});
+const StatementsSchema = z.object({ statements: z.array(StatementSchema).min(1).max(30) });
 
 const FIELDS = ['rev', 'cogs', 'sga', 'da', 'other', 'int', 'tax', 'cash', 'sti', 'ar', 'inv', 'oca', 'nfa', 'onca', 'ap', 'std', 'cltd', 'ocl', 'ltd', 'oncl', 'cap', 're', 'cfo', 'capex', 'prin', 'div', 'neweq', 'newdebt'];
 
@@ -17,7 +30,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   return handle(async () => {
     const s = await requireWriter('ANALYST', 'REVIEWER', 'POLICY_MANAGER');
     const { id } = await params;
-    const body = await readJson<{ statements: { kind: string; year: number; label: string; sourceType: string; fields: Record<string, number | null> }[] }>(req);
+    await assertApplicationAccess(s, id, { write: true });
+    const parsed = StatementsSchema.safeParse(await readJsonSafe<unknown>(req, 256 * 1024));
+    if (!parsed.success) {
+      throw new HttpError(400, 'بيانات القوائم غير صالحة: ' + parsed.error.issues[0].message);
+    }
+    const body = parsed.data;
     if (!body?.statements?.length) throw new HttpError(400, 'لا توجد قوائم للحفظ');
 
     const policy = await activePolicy();

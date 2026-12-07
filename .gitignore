@@ -21,3 +21,5 @@ db/*.db-journal
 .zwork-local.log
 .scratch-archive/
 *.tsbuildinfo
+.env*
+!.env.example

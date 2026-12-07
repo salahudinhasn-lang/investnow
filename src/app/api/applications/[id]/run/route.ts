@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { requireWriter } from '@/lib/auth';
+import { assertApplicationAccess } from '@/lib/authz';
 import { handle, readJson } from '@/lib/api';
 import { audit } from '@/lib/audit';
 import { buildEngineInput } from '@/lib/mapping';
@@ -9,6 +10,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   return handle(async () => {
     const s = await requireWriter('ANALYST', 'REVIEWER', 'COMMITTEE', 'POLICY_MANAGER');
     const { id } = await params;
+    await assertApplicationAccess(s, id, { write: true });
     const body = await readJson<{ policyVersionId?: string; policyJson?: string } | undefined>(req).catch(() => undefined);
     const input = await buildEngineInput(id, { policyVersionId: body?.policyVersionId, policyJson: body?.policyJson });
     if (!input) throw new Error('الطلب غير موجود');

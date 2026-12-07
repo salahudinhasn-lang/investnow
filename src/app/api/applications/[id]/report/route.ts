@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
+import { assertApplicationAccess } from '@/lib/authz';
 import { buildEngineInput } from '@/lib/mapping';
 import { runEngine } from '@/lib/engine/engine';
 import { buildExcelReport, buildHtmlReport } from '@/lib/reports';
@@ -19,6 +20,7 @@ const exec = promisify(execFile);
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const s = await requireSession();
   const { id } = await params;
+  await assertApplicationAccess(s, id);
   const format = new URL(req.url).searchParams.get('format') ?? 'xlsx';
   const input = await buildEngineInput(id);
   if (!input) return new Response('الطلب غير موجود', { status: 404 });

@@ -2,6 +2,7 @@
 import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { getSession } from '@/lib/auth';
+import { SUPERVISORY_ROLES } from '@/lib/authz';
 import { buildEngineInput } from '@/lib/mapping';
 import { runEngine } from '@/lib/engine/engine';
 import { buildSelfReview } from '@/lib/engine/self-review';
@@ -34,6 +35,9 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
   });
   if (!app) {
     return <main className="p-10 text-center font-bold">الطلب غير موجود</main>;
+  }
+  if (app.ownerId !== session.uid && !SUPERVISORY_ROLES.includes(session.role)) {
+    return <main className="p-10 text-center font-bold">لا تملك صلاحية هذا التقرير</main>;
   }
 
   const input = await buildEngineInput(id);

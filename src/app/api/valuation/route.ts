@@ -4,6 +4,8 @@ import { handle, readJson } from '@/lib/api';
 import bankJson from '../../../../data/valuation_questions.json';
 import { answersToInput, completeness, type QuestionBank } from '@/lib/valuation/answers';
 import { runValuation } from '@/lib/valuation/engine';
+import { z } from 'zod';
+import { readJsonSafe } from '@/lib/security';
 
 const bank = bankJson as unknown as QuestionBank;
 
@@ -11,6 +13,18 @@ interface Body {
   answers: Record<string, unknown>;
   meta?: { companyName?: string; country?: string; sector?: string; stage?: string };
 }
+
+
+const AnswerValue = z.union([z.string().max(500), z.number().finite(), z.boolean(), z.null(), z.array(z.string().max(120)).max(30)]);
+const ValuationSchema = z.object({
+  answers: z.record(z.string().max(64), AnswerValue),
+  meta: z.object({
+    companyName: z.string().trim().max(120).optional(),
+    country: z.enum(['SA', 'AE', 'QA', 'KW', 'BH', 'OM']).optional(),
+    sector: z.string().trim().max(40).optional(),
+    stage: z.enum(['idea', 'seed', 'early', 'growth', 'mature']).optional(),
+  }).optional(),
+});
 
 function makeCode() {
   const t = Date.now().toString(36).toUpperCase().slice(-5);
@@ -22,7 +36,11 @@ function makeCode() {
 export async function POST(req: Request) {
   return handle(async () => {
     const session = await requireSession();
-    const body = await readJson<Body>(req);
+    const parsed = ValuationSchema.safeParse(await readJsonSafe<unknown>(req, 512 * 1024));
+    if (!parsed.success) {
+      throw new HttpError(400, 'بيانات التقييم غير صالحة: ' + parsed.error.issues[0].message);
+    }
+    const body = parsed.data;
     if (!body?.answers || typeof body.answers !== 'object') {
       throw new HttpError(400, 'أجوبة التقييم مطلوبة');
     }

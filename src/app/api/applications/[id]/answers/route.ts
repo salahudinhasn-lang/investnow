@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { requireWriter } from '@/lib/auth';
+import { assertApplicationAccess } from '@/lib/authz';
 import { handle, readJson } from '@/lib/api';
 import { audit } from '@/lib/audit';
 
@@ -7,6 +8,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   return handle(async () => {
     const s = await requireWriter('ANALYST', 'REVIEWER', 'POLICY_MANAGER');
     const { id } = await params;
+    await assertApplicationAccess(s, id, { write: true });
     const body = await readJson<{ questionId: number; answer?: string | null; applicable?: boolean; verification?: string; justification?: string | null; documentName?: string | null }>(req);
     const before = await prisma.questionAnswer.findUnique({ where: { applicationId_questionId: { applicationId: id, questionId: body.questionId } } });
     const row = await prisma.questionAnswer.upsert({

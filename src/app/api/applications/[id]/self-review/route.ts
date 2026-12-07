@@ -1,5 +1,6 @@
 ﻿import { prisma } from '@/lib/db';
 import { requireSession, requireWriter } from '@/lib/auth';
+import { assertApplicationAccess } from '@/lib/authz';
 import { handle } from '@/lib/api';
 import { HttpError } from '@/lib/auth';
 import { audit } from '@/lib/audit';
@@ -10,8 +11,9 @@ import { buildSelfReview } from '@/lib/engine/self-review';
 /** قراءة المراجعة الحيّة + آخر مراجعة مسجّلة */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   return handle(async () => {
-    await requireSession();
+    const session = await requireSession();
     const { id } = await params;
+    await assertApplicationAccess(session, id);
     const input = await buildEngineInput(id);
     if (!input) throw new HttpError(404, 'الطلب غير موجود');
     const out = runEngine(input);
@@ -31,6 +33,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   return handle(async () => {
     const s = await requireWriter('ANALYST', 'REVIEWER', 'COMMITTEE', 'POLICY_MANAGER');
     const { id } = await params;
+    await assertApplicationAccess(s, id, { write: true });
     const input = await buildEngineInput(id);
     if (!input) throw new HttpError(404, 'الطلب غير موجود');
     const out = runEngine(input);

@@ -1,14 +1,26 @@
-import { createHmac, timingSafeEqual, scryptSync } from 'crypto';
+import { createHmac, timingSafeEqual, scryptSync, randomBytes } from 'crypto';
+import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
 import { prisma } from './db';
 
 /**
- * مصادقة بجلسات موقّعة (HMAC) — خفيفة وبلا اعتماديات خارجية.
- * الأدوار الخمسة: محلل / مراجع / لجنة ائتمان / مدير سياسة / مدقق (قراءة فقط).
+ * مصادقة بجلسات موقّعة (HMAC) — خفيفة وبلا تخزين جلسات على السيرفر.
+ * الأدوار: محلل / مراجع / لجنة ائتمان / مدير سياسة / مدقق (قراءة فقط).
  */
-const SECRET = process.env.AUTH_SECRET || 'dev-secret-change-me-in-production';
 const COOKIE = 'crp_session';
-const TTL_MS = 1000 * 60 * 60 * 12; // 12 ساعة
+/** مدة مطلقة للجلسة: 8 ساعات، والكوكي يعيش نفس المدة ولا يُجدَّد تلقائيًا */
+export const SESSION_TTL = 1000 * 60 * 60 * 8;
+const BCRYPT_COST = 12;
+
+function secret(): string {
+  const v = process.env.AUTH_SECRET ?? '';
+  if (v.length >= 32) return v;
+  if (process.env.NODE_ENV === 'production') {
+    // فشل مغلق: لا جلسات بتوقيع افتراضي في الإنتاج
+    throw new Error('AUTH_SECRET غير مضبوط أو أقصر من 32 حرفًا — أوقف التشغيل حتى يُضبط');
+  }
+  return v || 'dev-secret-change-me-in-production-0123456789';
+}
 
 export type Role = 'ANALYST' | 'REVIEWER' | 'COMMITTEE' | 'POLICY_MANAGER' | 'AUDITOR';
 
@@ -20,14 +32,15 @@ export const ROLE_LABELS: Record<Role, string> = {
   AUDITOR: 'مدقق (قراءة فقط)',
 };
 
-export interface Session { uid: string; role: Role; name: string; email: string; exp: number }
+export interface Session { uid: string; role: Role; name: string; email: string; exp: number; iat?: number }
 
 function sign(data: string): string {
-  return createHmac('sha256', SECRET).update(data).digest('base64url');
+  return createHmac('sha256', secret()).update(data).digest('base64url');
 }
 
 export function createToken(s: Omit<Session, 'exp'>): string {
-  const payload: Session = { ...s, exp: Date.now() + TTL_MS };
+  const now = Date.now();
+  const payload: Session = { ...s, iat: now, exp: now + SESSION_TTL };
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
   return `${body}.${sign(body)}`;
 }
@@ -36,11 +49,19 @@ export function verifyToken(token: string | undefined): Session | null {
   if (!token) return null;
   const [body, sig] = token.split('.');
   if (!body || !sig) return null;
-  const expected = sign(body);
+  let expected: string;
   try {
-    if (!timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+    expected = sign(body);
+  } catch {
+    return null;
+  }
+  try {
+    const a = Buffer.from(sig);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
     const payload = JSON.parse(Buffer.from(body, 'base64url').toString()) as Session;
-    if (payload.exp < Date.now()) return null;
+    if (!payload?.uid || !payload?.role) return null;
+    if (typeof payload.exp !== 'number' || payload.exp < Date.now()) return null;
     return payload;
   } catch {
     return null;
@@ -71,26 +92,71 @@ export async function requireWriter(...roles: Role[]): Promise<Session> {
   return s;
 }
 
+/* ============ كلمات السر: bcrypt مع ترقية تلقائية من scrypt القديم ============ */
+
+export function hashPassword(password: string): string {
+  return 'bcrypt$' + bcrypt.hashSync(password, BCRYPT_COST);
+}
+
+/** يتحقق من الصيغتين: bcrypt$ (الحالية) و salt:hex (scrypt القديمة) */
+export function verifyPassword(password: string, stored: string): { ok: boolean; needsRehash: boolean } {
+  if (stored.startsWith('bcrypt$')) {
+    try {
+      return { ok: bcrypt.compareSync(password, stored.slice('bcrypt$'.length)), needsRehash: false };
+    } catch {
+      return { ok: false, needsRehash: false };
+    }
+  }
+  const [salt, hash] = stored.split(':');
+  if (!salt || !hash) return { ok: false, needsRehash: false };
+  try {
+    const calc = scryptSync(password, salt, 64);
+    const expected = Buffer.from(hash, 'hex');
+    if (expected.length !== calc.length) return { ok: false, needsRehash: false };
+    const ok = timingSafeEqual(expected, calc);
+    // الترقية تحدث فقط بعد تحقق ناجح
+    return { ok, needsRehash: ok };
+  } catch {
+    return { ok: false, needsRehash: false };
+  }
+}
+
+/** توليد كلمة مرور عشوائية قوية (تُستخدم في التهيئة أو إعادة التعيين) */
+export function randomPassword(bytes = 18): string {
+  return randomBytes(bytes).toString('base64url');
+}
+
 export async function login(email: string, password: string): Promise<Session> {
-  const user = await prisma.user.findUnique({ where: { email } });
+  const normalized = String(email ?? '').trim().toLowerCase();
+  const user = await prisma.user.findUnique({ where: { email: normalized } });
   if (!user || !user.active) throw new HttpError(401, 'بيانات الدخول غير صحيحة');
-  const [salt, hash] = user.passwordHash.split(':');
-  const calc = scryptSync(password, salt, 64);
-  if (!timingSafeEqual(Buffer.from(hash, 'hex'), calc)) throw new HttpError(401, 'بيانات الدخول غير صحيحة');
+  const check = verifyPassword(String(password ?? ''), user.passwordHash);
+  if (!check.ok) throw new HttpError(401, 'بيانات الدخول غير صحيحة');
+  if (check.needsRehash) {
+    // ترقية صامتة: لا يتغير شيء عند المستخدم، والهاش القديم يُستبدل
+    await prisma.user.update({ where: { id: user.id }, data: { passwordHash: hashPassword(String(password)) } });
+  }
   return { uid: user.id, role: user.role as Role, name: user.name, email: user.email, exp: 0 };
 }
 
 export const SESSION_COOKIE = COOKIE;
-export const SESSION_TTL = TTL_MS;
 
 /**
- * خيارات كوكي الجلسة — على HTTPS (خلف بوابة النشر أو داخل إطار المعاينة المدمج) يلزم
- * SameSite=None + Secure ليُحفظ الكوكي ويُرسل في سياق الأطراف الثالثة؛ على HTTP المحلي يبقى Lax.
+ * خيارات كوكي الجلسة: HttpOnly + Secure (على HTTPS) + SameSite=Lax.
+ * لا نستخدم SameSite=None لأن المنصة ليست مضمّنة في أطراف ثالثة، وNone يفتح باب CSRF.
+ * Secure يُفرض في الإنتاج دائمًا بصرف النظر عن الترويسات القابلة للتلاعب.
  */
 export function sessionCookieOptions(req?: Request) {
   const h = (n: string) => (req?.headers.get(n) ?? '').toLowerCase();
-  const https = h('x-forwarded-proto').split(',')[0].trim() === 'https' || h('referer').startsWith('https://');
-  return { path: '/', httpOnly: true, sameSite: (https ? 'none' : 'lax') as 'none' | 'lax', secure: https };
+  const forwardedHttps = h('x-forwarded-proto').split(',')[0].trim() === 'https';
+  const prod = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
+  return {
+    path: '/',
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    secure: prod || forwardedHttps,
+    maxAge: Math.floor(SESSION_TTL / 1000),
+  };
 }
 
 export class HttpError extends Error {

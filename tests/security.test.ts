@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { cleanEnum, cleanNumber, cleanText } from '../src/lib/security';
+import { hashPassword, verifyPassword } from '../src/lib/auth';
+import { HttpError } from '../src/lib/auth';
+
+describe('تنظيف المدخلات', () => {
+  it('يقبل نصًا عاديًا ويقصّ الفراغات', () => {
+    expect(cleanText('  شركة أفق  ', 50)).toBe('شركة أفق');
+  });
+
+  it('يرفض وسوم HTML/سكربت', () => {
+    expect(() => cleanText('<script>alert(1)</script>')).toThrow(HttpError);
+    expect(() => cleanText('مرحبا <img src=x onerror=alert(1)>')).toThrow(HttpError);
+  });
+
+  it('يرفض النص الأطول من الحد', () => {
+    expect(() => cleanText('ا'.repeat(20), 10)).toThrow(HttpError);
+  });
+
+  it('يزيل أحرف التحكم', () => {
+    expect(cleanText('شركة\u0000\u0007 اختبار')).toBe('شركة اختبار');
+  });
+
+  it('يقبل رقمًا داخل النطاق ويرفض خارجه وغير الرقمي', () => {
+    expect(cleanNumber('1,500', 0, 10_000)).toBe(1500);
+    expect(cleanNumber(null, 0, 10)).toBeNull();
+    expect(() => cleanNumber('abc', 0, 10)).toThrow(HttpError);
+    expect(() => cleanNumber(1e15, 0, 10)).toThrow(HttpError);
+  });
+
+  it('يقبل قيمة من القائمة ويرفض غيرها', () => {
+    expect(cleanEnum('SA', ['SA', 'AE'] as const)).toBe('SA');
+    expect(() => cleanEnum('US', ['SA', 'AE'] as const)).toThrow(HttpError);
+  });
+});
+
+describe('كلمات السر', () => {
+  it('الهاش الجديد bcrypt ويُتحقق منه', () => {
+    const h = hashPassword('S3cret-pass!');
+    expect(h.startsWith('bcrypt$')).toBe(true);
+    expect(h).not.toContain('S3cret-pass!');
+    expect(verifyPassword('S3cret-pass!', h).ok).toBe(true);
+    expect(verifyPassword('wrong', h).ok).toBe(false);
+  });
+
+  it('كلمتان متطابقتان تنتجان هاشين مختلفين (salt)', () => {
+    expect(hashPassword('same')).not.toBe(hashPassword('same'));
+  });
+
+  it('يرفض هاشًا تالفًا بدل أن يرمي استثناء', () => {
+    expect(verifyPassword('x', 'bcrypt$not-a-hash').ok).toBe(false);
+    expect(verifyPassword('x', 'garbage').ok).toBe(false);
+  });
+
+  it('يتعرف على صيغة scrypt القديمة ويطلب ترقيتها', () => {
+    // salt:hash تجريبي بصيغة scrypt (64 بايت)
+    const legacy = 'a1b2c3d4:' + 'ab'.repeat(64);
+    const res = verifyPassword('whatever', legacy);
+    expect(res.ok).toBe(false);
+    expect(res.needsRehash).toBe(false); // كلمة سر خاطئة ⇒ لا ترقية
+  });
+});
