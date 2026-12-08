@@ -84,7 +84,7 @@ const ROLES = [
   ['auditor@demo.sa', 'AUDITOR'],
 ];
 
-const PAGES = ['/', '/login', '/applications', '/valuation', '/valuation/methodology', '/settings', '/sectors', '/scenarios', '/audit'];
+const PAGES = ['/', '/applications', '/valuation', '/valuation/methodology', '/settings', '/sectors', '/scenarios', '/audit'];
 
 // ---------- 1) الدخول وكل دور ----------
 console.log(`\n== ${BASE} ==\n`);
@@ -101,6 +101,21 @@ for (const [email] of ROLES) {
   for (const p of PAGES) {
     await check('صفحات', `${email} → ${p}`, () => req('GET', p), 200);
   }
+  // الجلسة السارية لا تعيد عرض نموذج الدخول — هذا كان يجعل العودة للرئيسية تبدو كخروج
+  const loginRedirect = await req('GET', '/login', { fullText: true });
+  record(
+    'جلسة',
+    `${email} → /login مع جلسة سارية`,
+    [307, 308].includes(loginRedirect.status) && (loginRedirect.headers.get('location') ?? '').endsWith('/applications'),
+    `HTTP ${loginRedirect.status} → ${loginRedirect.headers.get('location') ?? '—'}`,
+  );
+  const nextRedirect = await req('GET', '/login?next=/valuation', { fullText: true });
+  record(
+    'جلسة',
+    `${email} → /login?next=/valuation`,
+    [307, 308].includes(nextRedirect.status) && (nextRedirect.headers.get('location') ?? '').endsWith('/valuation'),
+    `HTTP ${nextRedirect.status} → ${nextRedirect.headers.get('location') ?? '—'}`,
+  );
 }
 
 // ---------- 3) زائر غير مسجَّل ----------
@@ -329,10 +344,28 @@ await check('حماية', 'قفل المحاولات الفاشلة', async () =
 });
 
 // ---------- 9) خروج ----------
+// قبل الخروج: الرئيسية تعرض حالة الدخول بدل دعوة لتسجيل دخول جديد
+const homeSignedIn = await req('GET', '/', { fullText: true });
+record(
+  'جلسة',
+  'الرئيسية تعرض حالة الدخول',
+  homeSignedIn.status === 200 && homeSignedIn.text.includes('مساحة العمل') && !homeSignedIn.text.includes('>دخول<'),
+  `HTTP ${homeSignedIn.status}`,
+);
+
 await check('دخول', 'تسجيل الخروج', () => req('POST', '/api/auth/logout'));
 cookie = '';
 const after = await req('GET', '/api/auth/me');
 record('دخول', 'الجلسة انتهت بعد الخروج', !after.data?.data, `HTTP ${after.status}`);
+
+// بعد الخروج: نموذج الدخول يعود للظهور
+const loginAnon = await req('GET', '/login', { fullText: true });
+record(
+  'جلسة',
+  'نموذج الدخول يظهر لغير المسجّل',
+  loginAnon.status === 200 && loginAnon.text.includes('type="password"'),
+  `HTTP ${loginAnon.status}`,
+);
 
 // ---------- التقرير ----------
 const failed = results.filter((r) => !r.ok);

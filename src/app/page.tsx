@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
+import { getSession } from '@/lib/auth';
 import { LangToggle } from '@/components/LangToggle';
 import { LANGUAGE_COOKIE, isLang, type Lang } from '@/lib/i18n';
 
@@ -73,6 +74,8 @@ export default async function HomePage() {
   const lang: Lang = isLang(raw) ? raw : 'ar';
   const en = lang === 'en';
   const L = (o: Bi) => (en ? o.en : o.ar);
+  // الجلسة تُقرأ هنا حتى تعرض الصفحة الرئيسية حالة الدخول بدل دعوة لدخول جديد
+  const session = await getSession();
 
   return (
     <div className="min-h-screen bg-sand-50">
@@ -94,8 +97,21 @@ export default async function HomePage() {
           </nav>
           <div className="ms-auto flex items-center gap-2">
             <LangToggle compact />
-            <Link href="/login" className="btn-ghost !py-1.5 text-xs">{en ? 'Sign in' : 'دخول'}</Link>
-            <Link href="/valuation" className="btn-primary !py-1.5 text-xs">{en ? 'Start' : 'ابدأ'}</Link>
+            {session ? (
+              <>
+                <span className="hidden text-[11px] font-semibold text-slate-500 sm:inline">
+                  {en ? 'Signed in as' : 'مسجّل الدخول'} {session.name}
+                </span>
+                <Link href="/applications" className="btn-primary !py-1.5 text-xs">
+                  {en ? 'Workspace' : 'مساحة العمل'}
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="btn-ghost !py-1.5 text-xs">{en ? 'Sign in' : 'دخول'}</Link>
+                <Link href="/valuation" className="btn-primary !py-1.5 text-xs">{en ? 'Start' : 'ابدأ'}</Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -209,7 +225,13 @@ export default async function HomePage() {
       {/* الجمهور */}
       <section className="border-y border-slate-200 bg-white">
         <div className="mx-auto grid max-w-6xl gap-4 px-4 py-14 md:grid-cols-2">
-          {AUDIENCE.map((a) => (
+          {AUDIENCE.map((a) => {
+            const isInvestorCard = a.href === '/login';
+            const href = isInvestorCard && session ? '/applications' : a.href;
+            const cta = isInvestorCard && session
+              ? { ar: 'ادخل مساحة العمل', en: 'Open the workspace' }
+              : a.cta;
+            return (
             <div key={a.href} className="rounded-2xl border border-slate-200 bg-sand-50 p-6">
               <h3 className="text-lg font-extrabold text-brand-900">{L(a.t)}</h3>
               <p className="mt-2 text-sm leading-7 text-slate-600">{L(a.d)}</p>
@@ -220,11 +242,12 @@ export default async function HomePage() {
                   </li>
                 ))}
               </ul>
-              <Link href={a.href} className="mt-5 inline-flex text-sm font-bold text-brand-700 hover:text-brand-900">
-                {L(a.cta)} <span className="ms-1">←</span>
+              <Link href={href} className="mt-5 inline-flex text-sm font-bold text-brand-700 hover:text-brand-900">
+                {L(cta)} <span className="ms-1">←</span>
               </Link>
             </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -345,7 +368,9 @@ export default async function HomePage() {
             </div>
             <div className="flex gap-2">
               <Link href="/valuation" className="btn-primary">{en ? 'Start valuation' : 'ابدأ التقييم'}</Link>
-              <Link href="/login" className="btn-ghost">{en ? 'Sign in' : 'دخول'}</Link>
+              <Link href={session ? '/applications' : '/login'} className="btn-ghost">
+                {session ? (en ? 'Workspace' : 'مساحة العمل') : en ? 'Sign in' : 'دخول'}
+              </Link>
             </div>
           </div>
         </div>
