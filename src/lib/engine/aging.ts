@@ -49,8 +49,8 @@ export function evaluateAgingTriggers(
   ): AgingTriggerOut => {
     const reasons: string[] = [];
     if (days !== null && days > limit) reasons.push(`تجاوز الأيام الحد: ${(days).toFixed(1)} > ${limit} يومًا`);
-    if (balToFin) reasons.push(`جوهرية الرصيد إلى التمويل: ${(bal ?? 0).toLocaleString('ar-SA')} ≥ ${policy.balToFin * 100}% من المبلغ`);
-    if (balToAct) reasons.push(`جوهرية الرصيد إلى النشاط: ${(bal ?? 0).toLocaleString('ar-SA')} ≥ ${policy.balToAct * 100}% من الإيراد`);
+    if (balToFin) reasons.push(`جوهرية الرصيد إلى التمويل: ${(bal ?? 0).toLocaleString('en-US')} ≥ ${policy.balToFin * 100}% من المبلغ`);
+    if (balToAct) reasons.push(`جوهرية الرصيد إلى النشاط: ${(bal ?? 0).toLocaleString('en-US')} ≥ ${policy.balToAct * 100}% من الإيراد`);
     if (conc !== null && conc >= concLimit) reasons.push(`تركّز أكبر طرف: ${(conc * 100).toFixed(0)}% ≥ ${concLimit * 100}%`);
     if (relied) reasons.push('اعتماد التمويل/السداد على البند');
     if (risk) reasons.push('إشارة خطر على جودة الرصيد');

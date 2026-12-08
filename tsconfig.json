@@ -41,6 +41,8 @@
     "download",
     "upload",
     "scripts",
-    "tests"
+    "tests",
+    "**/.zwork/**",
+    "**/.next/**"
   ]
 }

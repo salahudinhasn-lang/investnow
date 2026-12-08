@@ -25,6 +25,9 @@ html[lang='en'] body {
   display: inline-block;
 }
 
+/* خلايا الجداول تحتفظ بسلوك الجدول — inline-block كان يكسّر أعمدة التقارير */
+td.num, th.num { display: table-cell; }
+
 .card {
   @apply bg-white rounded-xl border border-slate-200 shadow-sm;
 }
@@ -62,8 +65,91 @@ table.tbl tr:nth-child(even) td { @apply bg-slate-50/50; }
 }
 
 @media print {
-  @page { margin: 14mm; }
-  body { background: #fff; }
-  .card { box-shadow: none !important; border-color: #e2e8f0 !important; }
+  /* A4 عمودي بهوامش آمنة — لا قصّ للحواف */
+  @page { size: A4 portrait; margin: 13mm 11mm 16mm; }
+  html, body { width: auto !important; background: #fff !important; }
+  body { font-size: 10pt; line-height: 1.6; }
+
+  /* التقرير كان max-w-5xl (1024px) أوسع من مساحة A4 (~690px) فكان يُقصّ في RTL */
+  .report-sheet,
+  main.report-sheet {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* البطاقات تتدفق بين الصفحات بدل دفعها كاملة (كان يترك نصف صفحة فارغة)،
+     وما نُريد إبقاءه كاملًا نضع عليه print-keep */
+  .report-sheet .card {
+    border: 1px solid #dbe3ee !important;
+    box-shadow: none !important;
+    padding: 8px 10px !important;
+    margin: 0 0 4px !important;
+    break-inside: auto;
+  }
+  .report-sheet h1 { font-size: 15pt !important; line-height: 1.35 !important; }
+  .report-sheet h2 { font-size: 11pt !important; line-height: 1.35 !important; }
+  .report-sheet p, .report-sheet li { font-size: 9.1pt !important; line-height: 1.52 !important; }
+  .report-sheet [class*='text-lg'] { font-size: 11pt !important; }
+  .print-keep { break-inside: avoid !important; page-break-inside: avoid !important; }
+  .report-sheet h1, .report-sheet h2, .report-sheet h3 { break-after: avoid; page-break-after: avoid; }
+
+  /* الجداول: تتسع للصفحة، والخط لا يتراكب مع العربية */
+  .report-sheet .scroll-x { overflow: visible !important; }
+  .report-sheet table,
+  table.tbl { width: 100% !important; table-layout: fixed !important; font-size: 8.4pt; line-height: 1.55; }
+  .report-sheet table th,
+  table.tbl th {
+    white-space: normal !important;
+    overflow-wrap: break-word;
+    padding: 3px 5px !important;
+    line-height: 1.42;
+    font-size: 8.4pt;
+  }
+  .report-sheet table td,
+  table.tbl td {
+    overflow-wrap: break-word;
+    word-break: normal;
+    padding: 2px 5px !important;
+    line-height: 1.45;
+    vertical-align: top;
+  }
+  .report-sheet thead { display: table-header-group; }
+  .report-sheet tr { break-inside: avoid; page-break-inside: avoid; }
+
+
+
+  /* كتلة المراجع والتوقيعات: عمودان ومسافات مضغوطة لتبقى في صفحتين */
+  .report-sheet .refs-list { columns: 2; column-gap: 16px; }
+  .report-sheet .refs-list li { break-inside: avoid; }
+  .report-sheet .sig-grid { margin-top: 8px !important; padding-top: 8px !important; }
+  .report-sheet .sig-grid .sig-line { margin-top: 10px !important; }
+
+  /* الأرقام لا تنقلب داخل نص عربي */
+  .num { direction: ltr; unicode-bidi: isolate; white-space: nowrap; overflow-wrap: normal; }
+
+  /* مساحة محجوزة كي لا يغطي التذييل آخر سطر */
+  .report-sheet { padding-bottom: 7mm !important; }
+
   a[href]::after { content: ''; }
+  a { color: inherit !important; text-decoration: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* تذييل يتكرر في كل صفحة */
+  .print-footer {
+    display: block !important;
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    font-size: 7.6pt;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    padding: 3px 0 2px;
+    background: #fff;
+    direction: rtl;
+  }
+}
+@media screen {
+  .print-footer { display: none; }
 }

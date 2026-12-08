@@ -35,6 +35,10 @@
     "risk": {
       "title": "Risk and governance",
       "description": "A single scale for the risks that discount the valuation, plus governance and statutory documents."
+    },
+    "compliance": {
+      "title": "Compliance and regulation",
+      "description": "The Saudi minimum: commercial registration, zakat and VAT, social insurance, sector licence, governance and data protection. Optional questions — they do not lower the completeness score, but answering them raises the file's readiness before the credit committee."
     }
   },
   "questions": {
@@ -132,7 +136,17 @@
     "geopolitical_risk": "Geopolitical risk",
     "currency_risk": "Currency risk",
     "governance_readiness": "Governance and document readiness",
-    "legal_disputes": "Ongoing legal disputes"
+    "legal_disputes": "Ongoing legal disputes",
+    "cr_number": "Commercial registration number and issue date",
+    "zakat_vat_status": "Zakat, Tax and Customs Authority (ZATCA) status",
+    "zakat_certificate": "Is there a valid zakat certificate?",
+    "gosi_compliance": "Social insurance (GOSI) and Saudization compliance",
+    "sector_license": "Sector licence or permit, number and expiry",
+    "articles_agreement": "Are the articles of association signed and up to date?",
+    "ifrs_statements": "Are the financial statements prepared under SOCPA/IFRS and audited?",
+    "pdpl_compliance": "Personal Data Protection Law (PDPL) compliance",
+    "aml_policy": "Is there an anti-money-laundering and terrorist-financing policy?",
+    "foreign_ownership": "Is there foreign investment or a foreign shareholder?"
   },
   "options": {
     "المملكة العربية السعودية": "Saudi Arabia",
@@ -253,6 +267,30 @@
     "تدقيق مالي سنوي": "Annual financial audit",
     "سياسات داخلية مكتوبة": "Written internal policies",
     "سجل تجاري ساري": "Valid commercial registration",
-    "لا شيء مما سبق": "None of the above"
+    "لا شيء مما سبق": "None of the above",
+    "مسجل وملتزم بتقديم الإقرارات": "Registered and filing on time",
+    "مسجل ومتأخر في الإقرارات أو السداد": "Registered but late in filings or payment",
+    "غير مسجل": "Not registered",
+    "لا ينطبق على النشاط": "Not applicable",
+    "مسجل وملتزم ولا مستحقات متأخرة": "Registered, compliant, no arrears",
+    "مسجل مع مستحقات أو نسبة سعودة منخفضة": "Registered with arrears or low Saudization",
+    "سياسة خصوصية منشورة وسجل معالجة": "Privacy policy published and processing register",
+    "التزام جزئي بلا توثيق": "Partial, undocumented",
+    "لم يبدأ": "Not started",
+    "لا يوجد": "None",
+    "يوجد بترخيص من وزارة الاستثمار": "Yes, licensed by MISA",
+    "يوجد بلا ترخيص نظامي": "Yes, without a licence"
+  },
+  "helps": {
+    "cr_number": "As shown on the Ministry of Commerce certificate, with issue and renewal dates.",
+    "zakat_vat_status": "The VAT number and registration certificate are required once the mandatory threshold is exceeded.",
+    "zakat_certificate": "A valid zakat certificate is a practical requirement in government tenders and due diligence.",
+    "gosi_compliance": "Outstanding GOSI liabilities are normally deducted from value in due diligence.",
+    "sector_license": "SAMA or CMA for financial activity, MoH for health, SFDA for food and drug.",
+    "articles_agreement": "Including the latest capital and ownership changes filed with the Ministry of Commerce.",
+    "ifrs_statements": "IFRS is adopted in the Kingdom; audited statements raise the reliability of the numbers.",
+    "pdpl_compliance": "Issued by SDAIA and applicable to any company processing residents' data.",
+    "aml_policy": "Effectively mandatory for financial and payment activities, and requested by institutional investors.",
+    "foreign_ownership": "Restricted activities require a MISA licence; unlicensed foreign ownership is a regulatory risk."
   }
 }

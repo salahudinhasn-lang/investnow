@@ -110,7 +110,7 @@ export async function buildExcelReport(input: EngineInput, out: EngineOutput, me
 /** تقرير HTML للطباعة إلى PDF عبر LibreOffice — عربي RTL كامل */
 export function buildHtmlReport(input: EngineInput, out: EngineOutput, meta: { code: string; name: string }, valuation?: ReportValuation | null): string {
   const pct = (v: number | null) => (v === null ? '—' : (v * 100).toFixed(1) + '%');
-  const fmt = (v: number | null) => (v === null ? '—' : v.toLocaleString('ar-SA', { maximumFractionDigits: 2 }));
+  const fmt = (v: number | null) => (v === null ? '—' : v.toLocaleString('en-US', { maximumFractionDigits: 2 }));
   const rows = out.decision.reasons.map((r, i) =>
     `<tr><td>${i + 1}</td><td>${r.title}${r.detail ? ' — ' + r.detail : ''}</td><td>${r.source} ${r.sourceId ?? ''}</td><td>${r.action}</td></tr>`).join('') || '<tr><td colspan="4">لا أسباب</td></tr>';
   const axesRows = out.axes.map((a) =>

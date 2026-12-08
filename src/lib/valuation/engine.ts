@@ -49,7 +49,7 @@ function scorecard(input: ValuationInput): MethodResult {
     value,
     weight: 0,
     applied: true,
-    notes: [`قيمة أساس ${Math.round(base).toLocaleString('ar-SA')} ر.س`, parts.length ? `تعديلات: ${parts.join('، ')}` : 'عوامل محايدة (3/5)'],
+    notes: [`قيمة أساس ${Math.round(base).toLocaleString('en-US')} ر.س`, parts.length ? `تعديلات: ${parts.join('، ')}` : 'عوامل محايدة (3/5)'],
   };
 }
 
@@ -114,8 +114,8 @@ function vcMethod(input: ValuationInput): MethodResult {
     const byEbitda = exitRevenue * exitMargin * ebitdaMultiple;
     exitValue = Math.max(byRevenue, byEbitda);
     notes.push(
-      `قيمة الخروج = إيراد السنة ${years} (${Math.round(exitRevenue).toLocaleString('ar-SA')} ر.س) × مضاعف إيراد ${revenueMultiple.toFixed(1)}`,
-      `مقارنة بمضاعف EBITDA على هامش مستهدف ${(exitMargin * 100).toFixed(0)}%: ${Math.round(byEbitda).toLocaleString('ar-SA')} ر.س — اعتمدنا الأعلى`,
+      `قيمة الخروج = إيراد السنة ${years} (${Math.round(exitRevenue).toLocaleString('en-US')} ر.س) × مضاعف إيراد ${revenueMultiple.toFixed(1)}`,
+      `مقارنة بمضاعف EBITDA على هامش مستهدف ${(exitMargin * 100).toFixed(0)}%: ${Math.round(byEbitda).toLocaleString('en-US')} ر.س — اعتمدنا الأعلى`,
     );
   }
   const postMoney = exitValue / Math.pow(1 + irr, years);
@@ -123,10 +123,10 @@ function vcMethod(input: ValuationInput): MethodResult {
   const preMoney = Math.max(0, postMoney - investment);
   notes.push(
     `خصم ${(irr * 100).toFixed(0)}% سنويًا لمدة ${years} سنة`,
-    `قيمة ما بعد الاستثمار ${Math.round(postMoney).toLocaleString('ar-SA')} ر.س`,
+    `قيمة ما بعد الاستثمار ${Math.round(postMoney).toLocaleString('en-US')} ر.س`,
   );
   if (postMoney > 0 && investment > 0) {
-    notes.push(`حصة المستثمر عند هذا السعر ${((investment / postMoney) * 100).toFixed(0)}% مقابل ${Math.round(investment).toLocaleString('ar-SA')} ر.س`);
+    notes.push(`حصة المستثمر عند هذا السعر ${((investment / postMoney) * 100).toFixed(0)}% مقابل ${Math.round(investment).toLocaleString('en-US')} ر.س`);
   }
   if (preMoney <= 0) {
     return {
@@ -209,13 +209,13 @@ function multiples(input: ValuationInput): MethodResult {
     const m = safe(s?.evEbitda?.mid, 10);
     value += input.ebitda * m * P.multiples.ebitdaWeightWhenPositive;
     weightSum += P.multiples.ebitdaWeightWhenPositive;
-    notes.push(`EV/EBITDA ${m.toFixed(1)}× على EBITDA ${Math.round(input.ebitda).toLocaleString('ar-SA')} ر.س`);
+    notes.push(`EV/EBITDA ${m.toFixed(1)}× على EBITDA ${Math.round(input.ebitda).toLocaleString('en-US')} ر.س`);
   }
   if (input.revenue >= minRev) {
     const m = safe(s?.evRevenue?.mid, 2) * safe(s?.revenueGrowthAdj, 1) * clamp(safe(input.revenueQuality, 1), 0.6, 1.3);
     value += input.revenue * m * P.multiples.revenueWeightWhenPositive;
     weightSum += P.multiples.revenueWeightWhenPositive;
-    notes.push(`EV/Revenue ${m.toFixed(1)}× على إيراد ${Math.round(input.revenue).toLocaleString('ar-SA')} ر.س (معامل القطاع ${safe(s?.revenueGrowthAdj, 1).toFixed(2)}، جودة الإيراد ${safe(input.revenueQuality, 1).toFixed(2)})`);
+    notes.push(`EV/Revenue ${m.toFixed(1)}× على إيراد ${Math.round(input.revenue).toLocaleString('en-US')} ر.س (معامل القطاع ${safe(s?.revenueGrowthAdj, 1).toFixed(2)}، جودة الإيراد ${safe(input.revenueQuality, 1).toFixed(2)})`);
   }
   if (!weightSum) {
     return { key: 'multiples', label: P.methodLabels.multiples, value: null, weight: 0, applied: false, notes: ['لا إيراد كافٍ ولا EBITDA موجب لتطبيق المضاعفات'] };
@@ -285,7 +285,7 @@ export function runValuation(input: ValuationInput, opts?: { completeness?: numb
   const waccUsed = methods.find((m) => m.key === 'dcf')?.applied ? computeWacc(input) : null;
 
   const drivers: string[] = [];
-  if (hasRevenue) drivers.push(`إيراد ${Math.round(input.revenue).toLocaleString('ar-SA')} ر.س بنمو متوقع ${(safe(input.forecastGrowth, 0) * 100).toFixed(0)}%`);
+  if (hasRevenue) drivers.push(`إيراد ${Math.round(input.revenue).toLocaleString('en-US')} ر.س بنمو متوقع ${(safe(input.forecastGrowth, 0) * 100).toFixed(0)}%`);
   else drivers.push('شركة ما قبل الإيراد: الاعتماد على الفريق والسوق والمنتج');
   drivers.push(`هامش EBITDA المستهدف ${(safe(input.forecastEbitdaMargin, 0) * 100).toFixed(0)}%`);
   if (waccUsed) drivers.push(`WACC ${(waccUsed * 100).toFixed(1)}% يشمل علاوة الدولة والحجم والمرحلة`);
@@ -299,7 +299,7 @@ export function runValuation(input: ValuationInput, opts?: { completeness?: numb
   if (input.expectedPreMoney && input.expectedPreMoney > 0) {
     const gap = (preMoney - input.expectedPreMoney) / input.expectedPreMoney;
     notes.push(
-      `التقييم السابق قبل الجولة ${Math.round(input.expectedPreMoney).toLocaleString('ar-SA')} ر.س — تقديرنا الحالي ${Math.round(preMoney).toLocaleString('ar-SA')} ر.س (${gap >= 0 ? '+' : ''}${(gap * 100).toFixed(0)}%)`,
+      `التقييم السابق قبل الجولة ${Math.round(input.expectedPreMoney).toLocaleString('en-US')} ر.س — تقديرنا الحالي ${Math.round(preMoney).toLocaleString('en-US')} ر.س (${gap >= 0 ? '+' : ''}${(gap * 100).toFixed(0)}%)`,
     );
   }
   if (investorStakePct !== null && investorStakePct > 0.5) {

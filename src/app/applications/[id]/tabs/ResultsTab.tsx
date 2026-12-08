@@ -19,7 +19,7 @@ export default function ResultsTab({ output, applicationId }: { output: EngineOu
         <StatBox label="وسم الدرجة" value={d.scoreLabel} color={unlabeled ? 'red' : 'green'} hint={blocked ? 'عند الرفض/الخطأ' : undefined} />
         <StatBox label="التوصية" value={<span className="text-sm">{d.level}</span>} />
         <StatBox label="الأسئلة الفعّالة" value={output.activeQuestionsCount} hint={`مستبعدة: ${output.excludedQuestions.map((e) => e.questionId).join('، ') || 'لا شيء'}`} />
-        <StatBox label="ما بعد التمويل" value={output.proforma.applied ? 'مطبَّق' : 'لا'} color={output.proforma.applied ? 'amber' : 'gray'} hint={output.proforma.applied ? `قسط سنوي ${(output.proforma.annualPayment ?? 0).toLocaleString('ar-SA')}` : undefined} />
+        <StatBox label="ما بعد التمويل" value={output.proforma.applied ? 'مطبَّق' : 'لا'} color={output.proforma.applied ? 'amber' : 'gray'} hint={output.proforma.applied ? `قسط سنوي ${(output.proforma.annualPayment ?? 0).toLocaleString('en-US')}` : undefined} />
       </div>
 
       <div className="grid md:grid-cols-2 gap-3">

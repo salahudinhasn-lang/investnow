@@ -26,7 +26,7 @@ export default function AuditPage() {
               <tbody>
                 {logs.map((l) => (
                   <tr key={l.id}>
-                    <td className="num text-xs">{new Date(l.at).toLocaleString('ar-SA')}</td>
+                    <td className="num text-xs">{new Date(l.at).toLocaleString('en-US')}</td>
                     <td className="font-semibold">{l.userName}</td>
                     <td className="text-xs">{l.role}</td>
                     <td>{l.entity}</td>

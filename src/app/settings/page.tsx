@@ -102,7 +102,7 @@ export default function SettingsPage() {
                     <span className="num font-bold">v{v.version}</span>
                     <Badge color={statusColor(v.status)}>{v.status}</Badge>
                   </div>
-                  {v.approvedBy && <div className="text-[11px] text-slate-400">اعتمد: {v.approvedBy} {v.approvedAt ? new Date(v.approvedAt).toLocaleDateString('ar-SA') : ''}</div>}
+                  {v.approvedBy && <div className="text-[11px] text-slate-400">اعتمد: {v.approvedBy} {v.approvedAt ? new Date(v.approvedAt).toLocaleDateString('en-CA') : ''}</div>}
                 </button>
               ))}
             </div>

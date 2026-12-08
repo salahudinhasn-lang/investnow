@@ -36,7 +36,7 @@ export function runChecks(input: EngineInput, axisWeightsByStage: Record<'ناش
     const d = balanceDiff(s);
     if (Math.abs(d) > Math.abs(worstBal)) { worstBal = d; worstBalYear = s.year; }
   }
-  add('balance', `فرق الميزانية (أصول − خصوم − ملكية) ≤ ${p.proforma.baltol} ريال`, 'إيقاف', Math.abs(worstBal) <= p.proforma.baltol, `أسوأ فرق ${worstBal.toLocaleString('ar-SA')} ريال (سنة ${worstBalYear})`);
+  add('balance', `فرق الميزانية (أصول − خصوم − ملكية) ≤ ${p.proforma.baltol} ريال`, 'إيقاف', Math.abs(worstBal) <= p.proforma.baltol, `أسوأ فرق ${worstBal.toLocaleString('en-US')} ريال (سنة ${worstBalYear})`);
   // وزن التاريخي > وزن المستقبلي في تحديد المرحلة
   add('stage_weights', 'وزن التاريخي > وزن المستقبلي في تحديد المرحلة', 'إيقاف',
     p.stage.histWeight > p.stage.forecastWeight,
@@ -91,7 +91,7 @@ export function runChecks(input: EngineInput, axisWeightsByStage: Record<'ناش
   const lastRev = input.hist.length ? (input.hist[input.hist.length - 1].rev ?? 0) : 0;
   add('ltm', `فرق إيراد LTM عن آخر سنة ≤ ${(p.proforma.ltmTol * 100).toFixed(0)}%`, 'تنبيه',
     ltm === null || lastRev === 0 || Math.abs(ltm - lastRev) / lastRev <= p.proforma.ltmTol,
-    ltm === null ? 'لا يوجد LTM' : `LTM ${ltm.toLocaleString('ar-SA')} مقابل آخر سنة ${lastRev.toLocaleString('ar-SA')}`);
+    ltm === null ? 'لا يوجد LTM' : `LTM ${ltm.toLocaleString('en-US')} مقابل آخر سنة ${lastRev.toLocaleString('en-US')}`);
 
   // أعلى نمو متوقع ≤ الحد
   let maxFcGrowth = 0;
@@ -130,7 +130,7 @@ export function runChecks(input: EngineInput, axisWeightsByStage: Record<'ناش
   const finInc = input.application.financingInForecast;
   add('fin_forecast', 'اتساق إدراج التمويل المطلوب في التوقعات', 'تنبيه',
     !finInc || newDebtSum >= (input.application.amount ?? 0),
-    finInc ? `إجمالي الاقتراض الجديد بالتوقعات ${newDebtSum.toLocaleString('ar-SA')} مقابل المبلغ المطلوب ${(input.application.amount ?? 0).toLocaleString('ar-SA')}` : 'التمويل غير مدرج في التوقعات');
+    finInc ? `إجمالي الاقتراض الجديد بالتوقعات ${newDebtSum.toLocaleString('en-US')} مقابل المبلغ المطلوب ${(input.application.amount ?? 0).toLocaleString('en-US')}` : 'التمويل غير مدرج في التوقعات');
 
   // أكبر وزن منفرد ≤ الحد ونسبة المؤشرات المشبعة ≤ الحد (تنبيه)
   const allWeights = [...input.reference.indicators.hist.map((d) => d.weight), ...input.reference.indicators.forecast.map((d) => d.weight), ...input.reference.questions.map((q) => q.weight)];

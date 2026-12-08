@@ -48,7 +48,7 @@ export function computeProforma(
   const years = (tenorMonths as number) / 12;
   const r = pf.rate;
   const pmt = annualPayment(A, r, years);
-  notes.push(`القسط السنوي المتساوي = ${A.toLocaleString('ar-SA')} × ${r} ÷ (1 − (1+${r})^−${years}) = ${pmt.toFixed(2)}`);
+  notes.push(`القسط السنوي المتساوي = ${A.toLocaleString('en-US')} × ${r} ÷ (1 − (1+${r})^−${years}) = ${pmt.toFixed(2)}`);
 
   const debt = totalDebt(lastHist);
   const eq = equity(lastHist);

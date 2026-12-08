@@ -150,7 +150,7 @@ export default function DashboardPage() {
                       <td className="num font-bold text-brand-700">{v.code}</td>
                       <td className="font-semibold">{v.companyName}</td>
                       <td><Num value={v.valueMid} digits={0} /> ر.س</td>
-                      <td className="num text-slate-500">{new Date(v.createdAt).toLocaleDateString('ar-SA')}</td>
+                      <td className="num text-slate-500">{new Date(v.createdAt).toLocaleDateString('en-CA')}</td>
                       <td><Link className="btn-ghost !py-1" href={`/valuation/${v.id}`}>فتح</Link></td>
                     </tr>
                   ))}

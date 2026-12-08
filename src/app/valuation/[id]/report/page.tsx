@@ -11,6 +11,7 @@ import bankJson from '../../../../../data/valuation_questions.json';
 import enJson from '../../../../../data/valuation_en.json';
 import { LangToggle } from '@/components/LangToggle';
 import { PrintButton } from '@/components/valuation/PrintButton';
+import { fmtDate, fmtHijri } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
@@ -97,6 +98,7 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
     ev: en ? 'Enterprise value' : 'قيمة المنشأة',
     equity: en ? 'Equity value' : 'قيمة حقوق الملكية',
     pre: en ? 'Pre-money' : 'قبل الاستثمار',
+    sharePrice: en ? 'Price per share' : 'سعر السهم',
     post: en ? 'Post-money' : 'بعد الاستثمار',
     raise: en ? 'Round size' : 'مبلغ الجولة',
     stake: en ? 'Investor stake' : 'حصة المستثمر',
@@ -108,7 +110,9 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
     weight: en ? 'Weight' : 'الوزن',
     notes: en ? 'Notes' : 'ملاحظات',
     notApplied: en ? 'Not applied' : 'غير مطبّق',
-    score: en ? 'Funding score' : 'الدرجة التمويلية',
+    scoreTitle: en ? 'Funding score' : 'الدرجة التمويلية',
+    score: en ? 'Data completeness' : 'اكتمال البيانات',
+    uncertainty: en ? 'Uncertainty band' : 'هامش عدم اليقين',
     scoreHint: en ? '0–10, moves with file quality and verification — not with promises.' : 'من 0 إلى 10، تتحرك مع جودة الملف والتحقق — لا مع الوعود.',
     part: en ? 'Component' : 'المكوّن',
     points: en ? 'Points' : 'النقاط',
@@ -130,6 +134,21 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
     limit: en
       ? 'A valuation of a private company is a range, not a price. The platform does not execute subscriptions or hold client funds; listing and subscription require the relevant capital-market authorisation.'
       : 'تقييم الشركة الخاصة نطاق لا سعر. المنصة لا تنفّذ الاكتتاب ولا تحتفظ بأموال العملاء؛ الطرح والاكتتاب يحتاجان الترخيص النظامي من هيئة السوق المالية.',
+    refsTitle: en ? 'Reference standards' : 'المرجعيات المعيارية',
+    refs: en
+      ? [
+          'IVS 101–105 — scope of work, bases of value, approaches and methods: the valuation design follows them.',
+          'IFRS as adopted by SOCPA, and ZATCA for zakat and VAT: the basis for reading statements, EBITDA adjustments and cash flows.',
+          'CMA Rules for Offering Securities and Continuing Obligations (crowdfunding runs through licensed arranging institutions), plus SAMA licensing and the PDPL (SDAIA) for data protection.',
+        ]
+      : [
+          'معايير التقييم الدولية IVS 101–105 — نطاق العمل وأسس القيمة والأساليب، وعليها بُني منهج التقييم.',
+          'المعايير الدولية للتقرير المالي IFRS كما اعتمدتها SOCPA، ومعالجة الزكاة والضريبة لدى هيئة الزكاة والضريبة والجمارك — أساس قراءة القوائم وتعديلات EBITDA والتدفقات.',
+          'قواعد طرح الأوراق المالية والالتزامات المستمرة لدى هيئة السوق المالية (التمويل الجماعي عبر مؤسسات مرخّصة بنشاط الترتيب)، مع ترخيص البنك المركزي السعودي ونظام حماية البيانات الشخصية (سدايا).',
+        ],
+    refsNote: en
+      ? 'This report is an analytical decision support document. It is not a statutory valuation signed by a valuer licensed by the Saudi Authority for Accredited Valuers (Taqeem), nor an audit, nor an investment recommendation.'
+      : 'هذا التقرير مستند تحليلي لدعم القرار، وليس تقييمًا نظاميًا موقّعًا من مقيّم مرخّص من الهيئة السعودية للمقيمين المعتمدين (تقييم)، ولا مراجعة حسابات، ولا توصية استثمارية.',
     prepared: en ? 'Prepared by' : 'أُعدّ بواسطة',
     reviewed: en ? 'Reviewed by' : 'روجع بواسطة',
     committee: en ? 'Credit committee' : 'لجنة الائتمان',
@@ -159,18 +178,20 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-4 px-4 py-6 print:py-0">
+      <main className="report-sheet mx-auto max-w-5xl space-y-4 px-4 py-6 print:py-0">
         {/* ترويسة التقرير */}
-        <section className="card p-6 print:border-0 print:shadow-none">
+        <section className="card print-keep p-6 print:border-0 print:shadow-none">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-widest text-brand-600">InvestNow</div>
               <h1 className="mt-1 text-2xl font-extrabold leading-9 text-slate-900">{T.title}</h1>
               <div className="mt-1 text-xs text-slate-500">{T.confidential}</div>
             </div>
-            <div className="text-end text-[11px] text-slate-500 num">
-              <div>{row.code}</div>
-              <div>{T.asOf} {new Date(row.updatedAt).toLocaleDateString(en ? 'en-GB' : 'ar-SA')}</div>
+            <div className="text-end text-[11px] text-slate-500">
+              <div className="num font-bold">{row.code}</div>
+              <div className="mt-0.5">{T.asOf}</div>
+              <div dir="rtl">{en ? 'Gregorian' : 'ميلادي'} <span dir="ltr" className="num">{fmtDate(row.updatedAt)}</span></div>
+              <div dir="rtl">{en ? 'Hijri' : 'هجري'} <span dir="ltr" className="num">{fmtHijri(row.updatedAt)}</span></div>
             </div>
           </div>
 
@@ -194,7 +215,7 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
               <div className="text-xl font-extrabold text-slate-900">{en ? decision.levelEn : decision.level}</div>
             </div>
             <div className="ms-auto text-end">
-              <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">{T.score}</div>
+              <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">{T.scoreTitle}</div>
               <div className="text-2xl font-extrabold text-brand-800 num">{fs.score.toFixed(1)} / 10</div>
               <div className="text-[11px] font-bold text-slate-500">{en ? fs.bandEn : fs.band}</div>
             </div>
@@ -214,7 +235,7 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             {[
               [T.ev, millions(r.weightedEv)],
-              [T.equity, millions(r.equityValue)],
+              [T.sharePrice, r.sharePrice != null ? fmt(r.sharePrice, 2) + ' ر.س' : '—'],
               [T.pre, millions(r.preMoney)],
               [T.post, millions(r.postMoney)],
               [T.raise, millions(r.investment)],
@@ -226,15 +247,16 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
               </div>
             ))}
           </div>
-          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[11px] text-slate-500 num">
-            <span>{T.range}: {millions(r.valueLow)} — {millions(r.valueHigh)}</span>
-            <span>±{Math.round((r.rangePct ?? 0.22) * 100)}%</span>
-            {r.wacc != null && <span>{T.wacc}: {(r.wacc * 100).toFixed(1)}%</span>}
-            <span>{T.score}: {(r.completeness * 100).toFixed(0)}%</span>
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[11px] text-slate-500">
+            <span>{T.range}: <span className="num">{millions(r.valueLow)} – {millions(r.valueHigh)}</span></span>
+            <span>{T.uncertainty}: <span className="num">±{Math.round((r.rangePct ?? 0.22) * 100)}%</span></span>
+            {r.wacc != null && <span>{T.wacc}: <span className="num">{(r.wacc * 100).toFixed(1)}%</span></span>}
+            <span>{T.score}: <span className="num">{(r.completeness * 100).toFixed(0)}%</span></span>
           </div>
 
           <div className="mt-4 scroll-x">
-            <table className="tbl">
+            <table className="tbl cols-method">
+              <colgroup><col style={{ width: '20%' }} /><col style={{ width: '14%' }} /><col style={{ width: '7%' }} /><col style={{ width: '59%' }} /></colgroup>
               <thead>
                 <tr><th>{T.method}</th><th>{T.value}</th><th>{T.weight}</th><th>{T.notes}</th></tr>
               </thead>
@@ -252,7 +274,7 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
           </div>
 
           {r.drivers.length > 0 && (
-            <div className="mt-4">
+            <div className="print-keep mt-4 print:hidden">
               <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">{T.drivers}</div>
               <ul className="mt-1 flex flex-wrap gap-2">
                 {r.drivers.map((d) => (<li key={d} className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] text-slate-700">{d}</li>))}
@@ -262,10 +284,10 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
         </section>
 
         {/* الدرجة التمويلية */}
-        <section className="card p-6 print:break-inside-avoid">
+        <section className="card print-keep p-6 print:break-inside-avoid">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 className="text-lg font-extrabold text-slate-900">{T.score}</h2>
+              <h2 className="text-lg font-extrabold text-slate-900">{T.scoreTitle}</h2>
               <p className="mt-1 text-xs text-slate-500">{T.scoreHint}</p>
             </div>
             <div className="text-end">
@@ -277,7 +299,8 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
             <div className="h-full bg-gradient-to-l from-brand-600 to-emerald-500" style={{ width: `${fs.score * 10}%` }} />
           </div>
           <div className="mt-4 scroll-x">
-            <table className="tbl">
+            <table className="tbl cols-parts">
+              <colgroup><col style={{ width: '27%' }} /><col style={{ width: '12%' }} /><col style={{ width: '61%' }} /></colgroup>
               <thead><tr><th>{T.part}</th><th>{T.points}</th><th>{T.notes}</th></tr></thead>
               <tbody>
                 {fs.parts.map((p) => (
@@ -299,7 +322,8 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
             <div className="text-[11px] font-bold text-slate-500 num">{verified.length}/{items.length} · {T.docs}: {docCount}</div>
           </div>
           <div className="mt-3 scroll-x">
-            <table className="tbl">
+            <table className="tbl cols-verify">
+              <colgroup><col style={{ width: '44%' }} /><col style={{ width: '12%' }} /><col style={{ width: '44%' }} /></colgroup>
               <thead><tr><th>{T.item}</th><th>{T.result}</th><th>{T.docs}</th></tr></thead>
               <tbody>
                 {items.map((i) => {
@@ -347,12 +371,19 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
           <h2 className="text-lg font-extrabold text-slate-900">{T.declarations}</h2>
           <p className="mt-2 text-sm leading-7 text-slate-600">{T.basis}</p>
           <p className="mt-2 text-[11px] leading-6 text-slate-400">{T.limit}</p>
-          <div className="mt-5 grid gap-4 border-t border-slate-200 pt-4 sm:grid-cols-3">
+          <div className="print-keep mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+            <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">{T.refsTitle}</div>
+            <ul className="refs-list mt-1 space-y-0.5 text-[10px] leading-5 text-slate-600">
+              {T.refs.map((x) => (<li key={x}>· {x}</li>))}
+            </ul>
+            <p className="mt-1.5 border-t border-slate-200 pt-1.5 text-[10px] leading-5 text-slate-500">{T.refsNote}</p>
+          </div>
+          <div className="sig-grid print-keep mt-5 grid gap-4 border-t border-slate-200 pt-4 sm:grid-cols-3">
             {[T.prepared, T.reviewed, T.committee].map((s, i) => (
               <div key={s}>
                 <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{s}</div>
                 <div className="mt-1 text-xs font-semibold text-slate-700">{i === 0 ? T.system : i === 1 ? '—' : '—'}</div>
-                <div className="mt-6 border-t border-dashed border-slate-300 pt-1 text-[10px] text-slate-400">{en ? 'Signature / date' : 'التوقيع / التاريخ'}</div>
+                <div className="sig-line mt-6 border-t border-dashed border-slate-300 pt-1 text-[10px] text-slate-400">{en ? 'Signature / date' : 'التوقيع / التاريخ'}</div>
               </div>
             ))}
           </div>
@@ -364,6 +395,7 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
           <Link href="/valuation" className="btn-ghost">{en ? 'New valuation' : 'تقييم جديد'}</Link>
         </div>
       </main>
+      <div className="print-footer">InvestNow · {row.code} · {T.confidential}</div>
     </div>
   );
 }

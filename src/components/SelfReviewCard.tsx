@@ -59,7 +59,7 @@ export function SelfReviewCard({ applicationId }: { applicationId: string }) {
           {busy ? 'جارٍ التشغيل…' : 'تشغيل وتسجيل'}
         </button>
       </div>
-      {last && <div className="text-xs text-slate-500 mt-1">آخر تسجيل: {new Date(last.at).toLocaleString('ar-SA')} — {last.by}</div>}
+      {last && <div className="text-xs text-slate-500 mt-1">آخر تسجيل: {new Date(last.at).toLocaleString('en-US')} — {last.by}</div>}
       {msg && <div className="text-xs text-brand-700 mt-1">{msg}</div>}
       <div className="mt-2 max-h-56 overflow-auto">
         <table className="tbl">

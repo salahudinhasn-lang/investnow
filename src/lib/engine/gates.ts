@@ -149,10 +149,10 @@ export function careGates(ctx: GatesContext): { gates: GateResult[]; reasons: Re
   const lastRev = ctx.hist.length ? n(ctx.hist[ctx.hist.length - 1].rev) : 0;
   let newDebtSum = ctx.forecast.reduce((a, s) => a + n(s.newdebt), 0);
   if (ctx.application.financingInForecast) newDebtSum = Math.max(0, newDebtSum - n(ctx.application.amount));
-  add('deep_borrow', 'DEEPER', 'اقتراض جديد جوهري', `إجمالي الاقتراض الجديد ${newDebtSum.toLocaleString('ar-SA')} > ${(p.proforma.ndMat * 100).toFixed(0)}% من إيراد آخر سنة`, 'مؤشر', 'م:newdebt', undefined, lastRev > 0 && newDebtSum > p.proforma.ndMat * lastRev);
+  add('deep_borrow', 'DEEPER', 'اقتراض جديد جوهري', `إجمالي الاقتراض الجديد ${newDebtSum.toLocaleString('en-US')} > ${(p.proforma.ndMat * 100).toFixed(0)}% من إيراد آخر سنة`, 'مؤشر', 'م:newdebt', undefined, lastRev > 0 && newDebtSum > p.proforma.ndMat * lastRev);
   const divSum = ctx.hist.reduce((a, s) => a + n(s.div), 0) + ctx.forecast.reduce((a, s) => a + n(s.div), 0);
   const fcNpSum = ctx.forecast.reduce((a, s) => a + netProfit(s), 0);
-  add('deep_div', 'DEEPER', 'توزيعات جوهرية', `التوزيعات ${divSum.toLocaleString('ar-SA')} > ${(p.proforma.divMat * 100).toFixed(0)}% من صافي ربح التوقعات (${fcNpSum.toLocaleString('ar-SA')})`, 'مؤشر', 'م:div', undefined, fcNpSum > 0 && divSum > p.proforma.divMat * fcNpSum);
+  add('deep_div', 'DEEPER', 'توزيعات جوهرية', `التوزيعات ${divSum.toLocaleString('en-US')} > ${(p.proforma.divMat * 100).toFixed(0)}% من صافي ربح التوقعات (${fcNpSum.toLocaleString('en-US')})`, 'مؤشر', 'م:div', undefined, fcNpSum > 0 && divSum > p.proforma.divMat * fcNpSum);
   for (const key of ctx.deteriorated) {
     add(`deep_deter_${key}`, 'DEEPER', `تدهور حديث في مؤشر H/M (${key})`, 'آخر سنة أضعف من ما قبلها بدرجتين أو أكثر', 'مؤشر', `م:${key}`, undefined, true);
   }

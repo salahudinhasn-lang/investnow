@@ -161,16 +161,14 @@ export function countQuestions(bank: QuestionBank): number {
   return bank.sections.reduce((acc, s) => acc + s.questions.length, 0);
 }
 
-/** نسبة الأسئلة المُجابة */
+/** نسبة الأسئلة الإلزامية المُجابة (الأسئلة الاختيارية لا تخفض النسبة) */
 export function completeness(answers: Record<string, unknown>, bank: QuestionBank): number {
-  const total = countQuestions(bank);
-  if (!total) return 0;
+  const required = bank.sections.flatMap((s) => s.questions).filter((q) => q.required !== false);
+  if (!required.length) return 0;
   let answered = 0;
-  for (const s of bank.sections) {
-    for (const q of s.questions) {
-      const v = answers[q.id];
-      if (v !== undefined && v !== '' && v !== null && !(Array.isArray(v) && v.length === 0)) answered++;
-    }
+  for (const q of required) {
+    const v = answers[q.id];
+    if (v !== undefined && v !== '' && v !== null && !(Array.isArray(v) && v.length === 0)) answered++;
   }
-  return Math.min(1, answered / total);
+  return Math.min(1, answered / required.length);
 }

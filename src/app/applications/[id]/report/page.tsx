@@ -81,12 +81,12 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-8 space-y-6">
-        <section className="flex items-start justify-between gap-4 border-b pb-4">
+      <main className="report-sheet max-w-5xl mx-auto px-4 py-8 space-y-6">
+        <section className="print-keep flex items-start justify-between gap-4 border-b pb-4">
           <div>
             <h1 className="text-2xl font-extrabold">تقرير قرار التمويل الجماعي — {app.company.name}</h1>
             <p className="text-sm text-slate-500 mt-1">
-              رمز الطلب <span className="num font-bold">{app.code}</span> · النوع {app.type} · تاريخ التقرير {new Date().toLocaleDateString('ar-SA')}
+              رمز الطلب <span className="num font-bold">{app.code}</span> · النوع {app.type} · تاريخ التقرير {new Date().toLocaleDateString('en-CA')}
             </p>
             <p className="text-xs text-slate-400 mt-1">أُصدر آليًا من محرك InvestNow {out.engineVersion} — يُراجع بشريًا قبل النشر للمستثمرين.</p>
           </div>
@@ -119,6 +119,7 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
             </div>
           )}
           <table className="tbl">
+            <colgroup><col style={{ width: '5%' }} /><col style={{ width: '30%' }} /><col style={{ width: '22%' }} /><col style={{ width: '23%' }} /><col style={{ width: '20%' }} /></colgroup>
             <thead><tr><th>#</th><th>السبب</th><th>المصدر</th><th>الإجراء</th><th>الأثر</th></tr></thead>
             <tbody>
               {d.reasons.slice(0, 12).map((r, i) => (
@@ -137,6 +138,7 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
         <section>
           <h2 className="text-lg font-extrabold mb-2">2) درجة التمويل — المحاور</h2>
           <table className="tbl">
+            <colgroup><col style={{ width: '22%' }} /><col style={{ width: '9%' }} /><col style={{ width: '11%' }} /><col style={{ width: '15%' }} /><col style={{ width: '15%' }} /><col style={{ width: '28%' }} /></colgroup>
             <thead><tr><th>المحور</th><th>الوزن</th><th>الدرجة /9</th><th>تغطية التحقق</th><th>تغطية البيانات</th><th>البنود</th></tr></thead>
             <tbody>
               {out.axes.map((a) => (
@@ -156,6 +158,7 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
         <section>
           <h2 className="text-lg font-extrabold mb-2">3) القوائم المالية (قبل التمويل)</h2>
           <table className="tbl">
+            <colgroup><col style={{ width: '8%' }} /><col style={{ width: '12%' }} /><col style={{ width: '14%' }} /><col style={{ width: '14%' }} /><col style={{ width: '15%' }} /><col style={{ width: '12%' }} /><col style={{ width: '25%' }} /></colgroup>
             <thead><tr><th>السنة</th><th>النوع</th><th>الأصول</th><th>الخصوم</th><th>حقوق الملكية</th><th>الفرق</th><th>الحالة</th></tr></thead>
             <tbody>
               {stmtRows.map((r) => (
@@ -196,7 +199,7 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
                 <div className="font-extrabold text-sm">{v.investorStakePct == null ? '—' : pct(v.investorStakePct)}</div>
               </div>
               <div className="md:col-span-3 text-xs text-slate-500">
-                المرجع: {valuation?.code} — {new Date(valuation!.createdAt).toLocaleDateString('ar-SA')} · منهجية 6 أساليب مع أوزان المرحلة.
+                المرجع: {valuation?.code} — {new Date(valuation!.createdAt).toLocaleDateString('en-CA')} · منهجية 6 أساليب مع أوزان المرحلة.
                 {' '}<Link className="text-brand-700 font-bold" href={`/valuation/${valuation!.id}`}>فتح التقييم</Link>
               </div>
             </div>
@@ -212,6 +215,7 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
             {' '}— ناجح {review.passed} · ملاحظات {review.warnings} · موانع {review.blockers}
           </p>
           <table className="tbl">
+            <colgroup><col style={{ width: '18%' }} /><col style={{ width: '34%' }} /><col style={{ width: '12%' }} /><col style={{ width: '36%' }} /></colgroup>
             <thead><tr><th>المجموعة</th><th>الفحص</th><th>الحالة</th><th>التفصيل</th></tr></thead>
             <tbody>
               {review.items.map((i) => (
@@ -229,6 +233,7 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
         <section>
           <h2 className="text-lg font-extrabold mb-2">6) البوابات المشتغلة</h2>
           <table className="tbl">
+            <colgroup><col style={{ width: '16%' }} /><col style={{ width: '14%' }} /><col style={{ width: '26%' }} /><col style={{ width: '44%' }} /></colgroup>
             <thead><tr><th>البوابة</th><th>الفئة</th><th>المصدر</th><th>الحالة</th></tr></thead>
             <tbody>
               {out.gates.filter((g) => g.triggered).map((g) => (
@@ -246,9 +251,10 @@ export default async function DecisionReportPage({ params }: { params: Promise<{
 
         <footer className="border-t pt-4 text-xs text-slate-500 space-y-1">
           <p>هذا التقرير آلي وفق سياسة المنصة المرجعية؛ القرار النهائي للجنة الائتمان/الاستثمار وليس بديلًا عن المراجعة البشرية أو تقرير تقييم معتمد.</p>
-          <p>أُصدر بواسطة {session.name} ({session.role}) — {new Date().toLocaleString('ar-SA')}.</p>
+          <p>أُصدر بواسطة {session.name} ({session.role}) — {new Date().toLocaleString('en-CA', { hour12: false })}.</p>
         </footer>
       </main>
+      <div className="print-footer">InvestNow · {app.code} · سري — يُعد لصاحب الطلب ولجنة الائتمان</div>
     </div>
   );
 }

@@ -64,11 +64,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     if (bad.length) {
       const list = bad
-        .map((b) => `سنة ${b.year} (${b.kind === 'hist' ? 'تاريخية' : 'متوقعة'}): فرق ${Math.round(b.balanceDiff).toLocaleString('ar-SA')} ريال`)
+        .map((b) => `سنة ${b.year} (${b.kind === 'hist' ? 'تاريخية' : 'متوقعة'}): فرق ${Math.round(b.balanceDiff).toLocaleString('en-US')} ريال`)
         .join(' · ');
       throw new HttpError(
         422,
-        `لم تُقبل القوائم: الميزانية غير متوازنة (الأصول ≠ الخصوم + حقوق الملكية). ${list}. الحد المسموح ${tol.toLocaleString('ar-SA')} ريال. حُفظت القيم كمسودة لتصحيحها، والطلب لن يصدر قرارًا قبل التوازن.`,
+        `لم تُقبل القوائم: الميزانية غير متوازنة (الأصول ≠ الخصوم + حقوق الملكية). ${list}. الحد المسموح ${tol.toLocaleString('en-US')} ريال. حُفظت القيم كمسودة لتصحيحها، والطلب لن يصدر قرارًا قبل التوازن.`,
       );
     }
     return { results };
